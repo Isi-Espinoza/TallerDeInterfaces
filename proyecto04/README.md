@@ -23,6 +23,7 @@ El proyecto fomenta la comprensión del análisis de datos y la representación 
 * **`basededatos/`** : Contiene el dataset original en formato CSV (`basedatostenis.csv`) con las métricas del tenis profesional chileno.
 * **`cancion/`** : Almacena el archivo de audio resultante (`canciontenis.mp3`) exportado desde la sonificación.
 * **`intención/`** : Contiene el registro escrito con el concepto y la justificación metodológica de la obra ("Generación de Arcilla").
+* **`lámina web/`** : Contiene la aplicación web principal ( index.html) y la interfaz visual de la experiencia.
 
 ## Tecnologías y Recursos
 
