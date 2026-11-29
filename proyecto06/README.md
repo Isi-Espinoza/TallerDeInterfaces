@@ -1,6 +1,6 @@
 # Proyecto 06 | Hidro-Resonador: Interfaz Sonora
 
-Este repositorio contiene la documentación, la lámina de presentación y el desarrollo del proyecto **Hidro-Resonador** para **Diseño de Interfaces (U2)**.
+Este repositorio contiene la documentación y el desarrollo completo del proyecto 6 para el Taller de Interfaces .
 
 ## Descripción del Proyecto
 
