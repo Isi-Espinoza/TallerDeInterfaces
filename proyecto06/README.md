@@ -1,4 +1,4 @@
-# Hidro-Resonador | Interfaz Sonora Tangible y Circuito Keyboard Hack
+# Proyecto 06 | Hidro-Resonador: Interfaz Sonora
 
 Este repositorio contiene la documentación, la lámina de presentación y el desarrollo del proyecto **Hidro-Resonador** para **Diseño de Interfaces (U2)**.
 
