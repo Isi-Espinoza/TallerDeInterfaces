@@ -14,6 +14,8 @@ Permite la lectura bidireccional mediante *Web Serial API* para modular la inten
 * **`interfazweb/`** : Archivos de la plataforma digital (`index.html`, estilos y lógica de comunicación serial/voz).
 * **`modelado3d/`** : Piezas y carcasas diseñadas para la estructura física de la consola.
 * **`fotos/`** : Registro fotográfico y esquemas de conexión del prototipo ensamblado.
+* **`consola web/`** : Contiene la aplicación web (index.html) y la interfaz visual de la experiencia de la consola web.
+* **`laminadiagrama/`** : Contiene la aplicación web (index.html) y la interfaz visual de la lámina del diagrama de funcionamiento.
 
 ## Tecnologías y Recursos
 
