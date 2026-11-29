@@ -1,4 +1,4 @@
-# Proyecto 04 | Sonificación de Datos — Tenis Profesional Chileno
+# Proyecto 04 | Sonificación de Datos
 
 Este repositorio contiene la documentación y el desarrollo completo del proyecto 4 para el **Taller de Interfaces**.
 
