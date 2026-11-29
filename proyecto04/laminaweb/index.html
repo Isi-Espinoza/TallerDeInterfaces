@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonificador CSV — De Datos a Música</title>
+  <!-- Fuentes de respaldo orgánicas y redondeadas similares a TIERRA -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Si guardas el archivo de la fuente TIERRA en la carpeta del index, se cargará automáticamente aquí */
+    @font-face {
+      font-family: 'TierraDisplay';
+      src: url('./Tierra.woff2') format('woff2'),
+           url('./Tierra.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --navy: #083A4F;
+      --gold: #A58D66;
+      --aqua: #C0D5D6;
+      --teal: #407E8C;
+      --sand: #E5E1DD;
+      --sand-light: #F4F2F0;
+      --white: #FFFFFF;
+      --text-main: #083A4F;
+      --text-muted: #4A5D66;
+      --border-subtle: #C9D2D4;
+      --font-display: 'TierraDisplay', 'Fredoka', 'Trebuchet MS', sans-serif;
+      --font-body: 'Quicksand', 'Fredoka', 'Trebuchet MS', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--sand);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 26px 9px 26px;
+      gap: 8px;
+    }
+
+    /* ENCABEZADO */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 6px;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 21pt;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .author-name {
+      font-family: var(--font-display);
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* GRILLA 50% IZQUIERDA / 50% DERECHA */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* DESCRIPCIÓN INTRODUCTORIA EXTENDIDA */
+    .intro-summary {
+      font-size: 12pt;
+      font-weight: 600;
+      line-height: 1.32;
+      color: var(--navy);
+      padding: 4px 10px;
+      border-left: 3.5px solid var(--teal);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 0 8px 8px 0;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 4px 14px rgba(8, 58, 79, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-grow {
+      flex: 1;
+      min-height: 0;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 13.5pt;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      border-bottom: 1.5px solid var(--aqua);
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .section-title-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* CONTROLES DE PISTAS */
+    .tracks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .track-row {
+      background: var(--sand-light);
+      border: 1px solid var(--aqua);
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: grid;
+      grid-template-columns: 78px 1.3fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .track-title {
+      font-family: var(--font-display);
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--teal);
+      background: var(--white);
+      font-family: var(--font-body);
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* CONSOLA DE SÍNTESIS */
+    .console-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .player-panel {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 9px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border: 1px solid var(--teal);
+    }
+
+    .now-playing-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--teal);
+      font-size: 12pt;
+    }
+
+    .now-playing-highlight {
+      color: var(--aqua);
+      font-weight: 700;
+    }
+
+    canvas {
+      width: 100%;
+      height: 36px;
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 6px;
+      border: 1px solid var(--teal);
+      display: block;
+    }
+
+    .transport-buttons {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr 1.2fr;
+      gap: 8px;
+    }
+
+    .btn {
+      background-color: var(--gold);
+      color: var(--white);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: var(--font-display);
+      font-size: 12pt;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: #8E7752;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--aqua);
+      border: 1.5px solid var(--aqua);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: rgba(192, 213, 214, 0.15);
+    }
+
+    .btn-upload-light {
+      background-color: var(--teal);
+      color: var(--white);
+      padding: 4px 10px;
+      font-size: 12pt;
+    }
+
+    .btn-upload-light:hover {
+      background-color: var(--navy);
+    }
+
+    .btn-instructions-light {
+      background-color: var(--sand-light);
+      color: var(--navy);
+      border: 1.5px solid var(--teal);
+      padding: 3px 9px;
+      font-size: 12pt;
+    }
+
+    .btn-instructions-light:hover {
+      background-color: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .tempo-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--sand);
+    }
+
+    .tempo-control input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* SECCIÓN 03: REGISTRO DE USO (3 BOTONES) */
+    .usage-log-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-log {
+      background-color: var(--sand-light);
+      color: var(--navy);
+      border: 1.5px solid var(--teal);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-family: var(--font-display);
+      font-size: 12pt;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-log:hover {
+      background-color: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    /* SECCIÓN 04: TABLA DE VISTA PREVIA (MITAD DERECHA) */
+    .table-wrapper {
+      flex: 1;
+      overflow: auto;
+      border: 1px solid var(--aqua);
+      border-radius: 8px;
+      background: var(--white);
+    }
+
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: left;
+      padding: 24px 32px;
+      gap: 12px;
+      color: var(--navy);
+    }
+
+    .empty-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--navy);
+      max-width: 440px;
+    }
+
+    .empty-steps li {
+      background: var(--sand-light);
+      border-left: 3.5px solid var(--gold);
+      padding: 7px 12px;
+      border-radius: 0 6px 6px 0;
+      line-height: 1.38;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12pt;
+      table-layout: auto;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--navy);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--gold);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--sand);
+      white-space: nowrap;
+      height: 31px;
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--sand-light);
+    }
+
+    tbody tr:hover {
+      background-color: rgba(192, 213, 214, 0.35);
+    }
+
+    tr.active-row {
+      background-color: var(--aqua) !important;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 58, 79, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      padding: 22px 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--aqua);
+      padding-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      background: var(--gold);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-display);
+      font-size: 12pt;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      font-size: 12pt;
+      line-height: 1.58;
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    /* PIE DE PÁGINA */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1.5px solid var(--teal);
+      padding-top: 6px;
+      font-family: var(--font-display);
+      font-size: 10.5pt;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .table-wrapper::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .table-wrapper::-webkit-scrollbar-thumb {
+      background: var(--teal);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <h1>Sonificador CSV — De Datos a Música</h1>
+    <div class="header-right">
+      <span class="author-name">Isidora Espinoza Lillo</span>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DIVIDIDO EN 50% / 50% -->
+  <main class="main-grid">
+
+    <!-- MITAD IZQUIERDA: INTRO + 01 + 02 + 03 -->
+    <div class="column">
+      <p class="intro-summary">
+        Este proyecto de sonificación traduce información tabular en piezas musicales mediante síntesis sonora en el navegador, retomando la lógica de TwoTone en una interfaz abierta. Al cargar cualquier archivo CSV, cada fila se recorre de forma secuencial convirtiendo variables numéricas en alturas, timbres y ritmos —con opción de escala normal o invertida— para explorar patrones auditivos y exportar la composición resultante en formato WAV.
+      </p>
+
+      <section class="card">
+        <h2>
+          <span>01. Pistas e Instrumentos</span>
+          <span id="file-badge" style="font-family: var(--font-body); font-size: 12pt; font-weight: 700; color: var(--teal); text-transform: none; letter-spacing: 0;">Sin archivo</span>
+        </h2>
+        <div class="tracks-container">
+          <div class="track-row">
+            <span class="track-title">PISTA 1</span>
+            <select id="col-track-1" disabled><option>Columna...</option></select>
+            <select id="inst-track-1">
+              <option value="piano" selected>Piano</option>
+              <option value="bass">Contrabajo</option>
+              <option value="violin">Violín</option>
+              <option value="off">Silenciar</option>
+            </select>
+            <select id="scale-track-1">
+              <option value="inverted" selected>Invertida</option>
+              <option value="normal">Normal</option>
+            </select>
+          </div>
+
+          <div class="track-row">
+            <span class="track-title">PISTA 2</span>
+            <select id="col-track-2" disabled><option>Columna...</option></select>
+            <select id="inst-track-2">
+              <option value="piano">Piano</option>
+              <option value="bass" selected>Contrabajo</option>
+              <option value="violin">Violín</option>
+              <option value="off">Silenciar</option>
+            </select>
+            <select id="scale-track-2">
+              <option value="inverted" selected>Invertida</option>
+              <option value="normal">Normal</option>
+            </select>
+          </div>
+
+          <div class="track-row">
+            <span class="track-title">PISTA 3</span>
+            <select id="col-track-3" disabled><option>Columna...</option></select>
+            <select id="inst-track-3">
+              <option value="piano">Piano</option>
+              <option value="bass">Contrabajo</option>
+              <option value="violin" selected>Violín</option>
+              <option value="off">Silenciar</option>
+            </select>
+            <select id="scale-track-3">
+              <option value="normal" selected>Normal</option>
+              <option value="inverted">Invertida</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-grow">
+        <h2>02. Consola de Síntesis y Exportación</h2>
+
+        <div class="console-body">
+          <div class="player-panel">
+            <div class="now-playing-banner">
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px;">
+                Fila: <strong id="current-row-label" class="now-playing-highlight">Esperando CSV...</strong>
+              </span>
+              <span id="progress-counter">0 / 0</span>
+            </div>
+
+            <canvas id="visualizer"></canvas>
+
+            <div class="transport-buttons">
+              <button id="play-btn" class="btn" disabled>▶ Reproducir</button>
+              <button id="stop-btn" class="btn btn-outline" disabled>⏹ Parar</button>
+              <button id="export-btn" class="btn btn-outline" disabled>💾 Descargar</button>
+            </div>
+
+            <div class="tempo-control">
+              <label for="tempo-range">Velocidad:</label>
+              <input type="range" id="tempo-range" min="150" max="700" value="380">
+              <span id="tempo-val" style="min-width: 55px; text-align: right;">380ms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>03. Registro de Uso</h2>
+        <div class="usage-log-buttons">
+          <button type="button" id="open-justification-btn" class="btn-log">Justificación</button>
+          <a href="./basedatostenis.csv" download class="btn-log">Base de Datos</a>
+          <a href="./canciontenis.mp3" target="_blank" class="btn-log">Canción (.MP3)</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- MITAD DERECHA: 04 VISTA PREVIA -->
+    <div class="column">
+      <section class="card card-grow">
+        <h2>
+          <div class="section-title-left">
+            <span>04. Vista Previa de Datos</span>
+            <button type="button" id="open-instructions-btn" class="btn btn-instructions-light">Instrucciones</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="rows-count" style="font-family: var(--font-body); font-size: 12pt; font-weight: 700; color: var(--teal); text-transform: none; letter-spacing: 0;">0 registros</span>
+            <input type="file" id="csv-upload" accept=".csv" class="hidden-input">
+            <button class="btn btn-upload-light" onclick="document.getElementById('csv-upload').click()">Subir CSV</button>
+          </div>
+        </h2>
+        <div class="table-wrapper" id="table-container">
+          <div class="empty-state" id="empty-state">
+            <p style="font-family: var(--font-display); font-size: 14.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; max-width: 440px;">Cómo usar el sintetizador</p>
+            <ul class="empty-steps">
+              <li><strong>1. Carga tu base de datos:</strong> Haz clic en el botón <strong>Subir CSV</strong> de la esquina superior derecha y selecciona cualquier archivo <code>.csv</code>.</li>
+              <li><strong>2. Configura las pistas:</strong> Elige qué columna sonará en cada instrumento (Piano, Contrabajo o Violín) y define si la escala es Normal o Invertida.</li>
+              <li><strong>3. Escucha y exporta:</strong> Ajusta la velocidad, presiona <strong>Reproducir</strong> para recorrer los datos en vivo o usa <strong>Descargar</strong> para guardar la canción generada.</li>
+            </ul>
+          </div>
+          <table id="data-table" style="display: none;">
+            <thead>
+              <tr id="table-head"></tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- MODAL DE INSTRUCCIONES -->
+  <div class="modal-backdrop" id="instructions-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">Cómo usar el sintetizador</span>
+        <button type="button" class="modal-close" id="close-instructions-btn">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <ul class="empty-steps" style="max-width: 100%;">
+          <li><strong>1. Carga tu base de datos:</strong> Haz clic en el botón <strong>Subir CSV</strong> de la esquina superior derecha y selecciona cualquier archivo <code>.csv</code>.</li>
+          <li><strong>2. Configura las pistas:</strong> Elige qué columna sonará en cada instrumento (Piano, Contrabajo o Violín) y define si la escala es Normal o Invertida.</li>
+          <li><strong>3. Escucha y exporta:</strong> Ajusta la velocidad, presiona <strong>Reproducir</strong> para recorrer los datos en vivo o usa <strong>Descargar</strong> para guardar la canción generada.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE JUSTIFICACIÓN -->
+  <div class="modal-backdrop" id="justification-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">Justificación — Generación De Arcilla</span>
+        <button type="button" class="modal-close" id="close-justification-btn">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        Este proyecto de sonificación traduce la historia y los hitos del tenis nacional en una pieza musical. La base de datos usada reúne información del Tenis Profesional Chileno, incluyendo 29 figuras históricas de la disciplina, representando sus mayores logros deportivos a través de tres variables clave. La primera métrica, el Mejor Ranking Individual, está representada por el Piano con escala invertida, generando las notas más agudas cuando un tenista alcanza la cima del circuito mundial. La segunda métrica, el Mejor Ranking en Dobles, es interpretada por el Contrabajo, dando un registro grave que resalta a las grandes figuras. Por último, la métrica temporal del Año del Mejor Ranking se representa a través del Violín, creando un sonido que marca la evolución cronológica y el relevo generacional de la historia deportiva del país.
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA INFERIOR -->
+  <footer>
+    <span>Sintetizador abierto de Datos</span>
+    <span>Diseño de Datos | U2</span>
+  </footer>
+
+  <script>
+    const csvUpload = document.getElementById('csv-upload');
+    const fileBadge = document.getElementById('file-badge');
+    const emptyState = document.getElementById('empty-state');
+    const dataTable = document.getElementById('data-table');
+    const tableHead = document.getElementById('table-head');
+    const tableBody = document.getElementById('table-body');
+    const rowsCount = document.getElementById('rows-count');
+
+    const colSelects = [
+      document.getElementById('col-track-1'),
+      document.getElementById('col-track-2'),
+      document.getElementById('col-track-3')
+    ];
+    const instSelects = [
+      document.getElementById('inst-track-1'),
+      document.getElementById('inst-track-2'),
+      document.getElementById('inst-track-3')
+    ];
+    const scaleSelects = [
+      document.getElementById('scale-track-1'),
+      document.getElementById('scale-track-2'),
+      document.getElementById('scale-track-3')
+    ];
+
+    const playBtn = document.getElementById('play-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const tempoRange = document.getElementById('tempo-range');
+    const tempoVal = document.getElementById('tempo-val');
+    const currentRowLabel = document.getElementById('current-row-label');
+    const progressCounter = document.getElementById('progress-counter');
+    const canvas = document.getElementById('visualizer');
+    const ctx = canvas.getContext('2d');
+
+    const openInstBtn = document.getElementById('open-instructions-btn');
+    const closeInstBtn = document.getElementById('close-instructions-btn');
+    const instModal = document.getElementById('instructions-modal');
+
+    const openJustBtn = document.getElementById('open-justification-btn');
+    const closeJustBtn = document.getElementById('close-justification-btn');
+    const justModal = document.getElementById('justification-modal');
+
+    openInstBtn.addEventListener('click', () => instModal.classList.add('active'));
+    closeInstBtn.addEventListener('click', () => instModal.classList.remove('active'));
+    instModal.addEventListener('click', (e) => {
+      if (e.target === instModal) instModal.classList.remove('active');
+    });
+
+    openJustBtn.addEventListener('click', () => justModal.classList.add('active'));
+    closeJustBtn.addEventListener('click', () => justModal.classList.remove('active'));
+    justModal.addEventListener('click', (e) => {
+      if (e.target === justModal) justModal.classList.remove('active');
+    });
+
+    let headers = [];
+    let rows = [];
+    let numericStats = {};
+    let audioCtx = null;
+    let analyser = null;
+    let streamDest = null;
+
+    let isPlaying = false;
+    let playTimer = null;
+    let currentIndex = 0;
+    let stepDuration = 380;
+
+    const scaleNotes = [
+      130.81, 146.83, 164.81, 196.00, 220.00,
+      261.63, 293.66, 329.63, 392.00, 440.00,
+      523.25, 587.33, 659.25, 783.99, 880.00
+    ];
+
+    tempoRange.addEventListener('input', (e) => {
+      stepDuration = parseInt(e.target.value);
+      tempoVal.textContent = `${stepDuration}ms`;
+      if (isPlaying) {
+        clearInterval(playTimer);
+        playTimer = setInterval(playNextRow, stepDuration);
+      }
+    });
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        streamDest = audioCtx.createMediaStreamDestination();
+        analyser.connect(audioCtx.destination);
+        analyser.connect(streamDest);
+        drawVisualizer();
+      } else if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function triggerInstrument(instrument, freq, durationSec) {
+      if (!audioCtx || instrument === 'off' || isNaN(freq)) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (instrument === 'piano') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 1.4);
+      } else if (instrument === 'bass') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq / 2, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 1.5);
+      } else if (instrument === 'violin') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 1.6);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(analyser);
+        osc.start(now);
+        osc.stop(now + durationSec * 1.7);
+        return;
+      }
+
+      osc.connect(gain);
+      gain.connect(analyser);
+      osc.start(now);
+      osc.stop(now + durationSec * 1.6);
+    }
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length < 2) return;
+
+      const separator = lines[0].includes(';') ? ';' : ',';
+      headers = lines[0].split(separator).map(h => h.trim().replace(/^"|"$/g, ''));
+      rows = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        const cols = lines[i].split(separator).map(c => c.trim().replace(/^"|"$/g, ''));
+        rows.push(cols);
+      }
+
+      calculateStats();
+      populateSelectors();
+      renderTable();
+
+      emptyState.style.display = 'none';
+      dataTable.style.display = 'table';
+
+      colSelects.forEach(s => s.disabled = false);
+      playBtn.disabled = false;
+      stopBtn.disabled = false;
+      exportBtn.disabled = false;
+      rowsCount.textContent = `${rows.length} registros`;
+      progressCounter.textContent = `0 / ${rows.length}`;
+      currentRowLabel.textContent = "Listo para reproducir";
+    }
+
+    function calculateStats() {
+      numericStats = {};
+      headers.forEach((h, colIdx) => {
+        const vals = rows
+          .map(r => parseFloat(String(r[colIdx]).replace(',', '.')))
+          .filter(v => !isNaN(v));
+
+        if (vals.length > 0) {
+          numericStats[colIdx] = {
+            min: Math.min(...vals),
+            max: Math.max(...vals)
+          };
+        }
+      });
+    }
+
+    function populateSelectors() {
+      const numericCols = Object.keys(numericStats).map(Number);
+
+      colSelects.forEach((sel, trackIdx) => {
+        sel.innerHTML = '';
+        headers.forEach((h, colIdx) => {
+          const opt = document.createElement('option');
+          opt.value = colIdx;
+          opt.textContent = h;
+          sel.appendChild(opt);
+        });
+
+        if (numericCols[trackIdx] !== undefined) {
+          sel.value = numericCols[trackIdx];
+        } else if (headers[trackIdx] !== undefined) {
+          sel.value = trackIdx;
+        }
+      });
+    }
+
+    function renderTable() {
+      tableHead.innerHTML = '';
+      headers.forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        tableHead.appendChild(th);
+      });
+
+      tableBody.innerHTML = '';
+      rows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.id = `data-row-${idx}`;
+        row.forEach(cell => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function mapValueToFreq(val, colIdx, scaleMode) {
+      const stats = numericStats[colIdx];
+      if (!stats || isNaN(val)) return NaN;
+
+      let norm = stats.max === stats.min ? 0.5 : (val - stats.min) / (stats.max - stats.min);
+      if (scaleMode === 'inverted') {
+        norm = 1 - norm;
+      }
+
+      const noteIdx = Math.min(scaleNotes.length - 1, Math.max(0, Math.floor(norm * scaleNotes.length)));
+      return scaleNotes[noteIdx];
+    }
+
+    function playRowAtIndex(idx) {
+      document.querySelectorAll('tr.active-row').forEach(el => el.classList.remove('active-row'));
+      const activeTr = document.getElementById(`data-row-${idx}`);
+      if (activeTr) {
+        activeTr.classList.add('active-row');
+        activeTr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      const row = rows[idx];
+      currentRowLabel.textContent = row[0] || `Fila ${idx + 1}`;
+      progressCounter.textContent = `${idx + 1} / ${rows.length}`;
+
+      const durSec = stepDuration / 1000;
+
+      for (let t = 0; t < 3; t++) {
+        const colIdx = parseInt(colSelects[t].value);
+        const inst = instSelects[t].value;
+        const scaleMode = scaleSelects[t].value;
+        const rawVal = parseFloat(String(row[colIdx]).replace(',', '.'));
+        const freq = mapValueToFreq(rawVal, colIdx, scaleMode);
+        triggerInstrument(inst, freq, durSec);
+      }
+    }
+
+    function playNextRow() {
+      if (currentIndex >= rows.length) {
+        stopPlayback();
+        return;
+      }
+      playRowAtIndex(currentIndex);
+      currentIndex++;
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(playTimer);
+      currentIndex = 0;
+      playBtn.textContent = '▶ Reproducir';
+      document.querySelectorAll('tr.active-row').forEach(el => el.classList.remove('active-row'));
+    }
+
+    playBtn.addEventListener('click', () => {
+      initAudio();
+      if (!isPlaying) {
+        isPlaying = true;
+        playBtn.textContent = '⏸ Pausar';
+        playNextRow();
+        playTimer = setInterval(playNextRow, stepDuration);
+      } else {
+        isPlaying = false;
+        clearInterval(playTimer);
+        playBtn.textContent = '▶ Reanudar';
+      }
+    });
+
+    stopBtn.addEventListener('click', stopPlayback);
+
+    exportBtn.addEventListener('click', () => {
+      if (rows.length === 0) return;
+      initAudio();
+      stopPlayback();
+
+      exportBtn.disabled = true;
+      exportBtn.textContent = '⏳...';
+
+      const chunks = [];
+      const recorder = new MediaRecorder(streamDest.stream);
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sonificacion_csv_${Date.now()}.wav`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        exportBtn.disabled = false;
+        exportBtn.textContent = '💾 Descargar';
+      };
+
+      recorder.start();
+      let recIdx = 0;
+      const recTimer = setInterval(() => {
+        if (recIdx >= rows.length) {
+          clearInterval(recTimer);
+          setTimeout(() => recorder.stop(), 600);
+          stopPlayback();
+          return;
+        }
+        playRowAtIndex(recIdx);
+        recIdx++;
+      }, stepDuration);
+    });
+
+    csvUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      stopPlayback();
+      fileBadge.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = ev => parseCSV(ev.target.result);
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+
+      if (!analyser) return;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(data);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bars = 40;
+      const width = (canvas.width / bars) - 3;
+
+      for (let i = 0; i < bars; i++) {
+        const val = data[i] || 0;
+        const h = Math.max(5, (val / 255) * (canvas.height - 10));
+        const x = i * (width + 3);
+        const y = (canvas.height - h) / 2;
+        ctx.fillStyle = val > 130 ? '#A58D66' : '#C0D5D6';
+        ctx.fillRect(x, y, width, h);
+      }
+    }
+  </script>
+</body>
+</html>
