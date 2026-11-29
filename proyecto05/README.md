@@ -1,4 +1,4 @@
-# Proyecto 05 | Huellas Sonoras: Sonificación de Imágenes y Plataforma Interactiva
+# Proyecto 05 | Huellas Sonoras: Sonificación de Imágenes
 
 Este repositorio contiene la documentación y el desarrollo completo del proyecto 5 para el **Taller de Interfaces**.
 
