@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lámina de Presentación — Hidro-Resonador</title>
+  <style>
+    :root {
+      --bg-oscuro: #020617;
+      --terracota: #b06c43;
+      --terracota-claro: #e28b54;
+      --terracota-oscuro: #5a2e16;
+      --texto-claro: #f8fafc;
+      --texto-secundario: #cbd5e1;
+      --texto-tenue: #94a3b8;
+      --borde-panel: rgba(176, 108, 67, 0.28);
+      --fondo-panel: rgba(2, 6, 23, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-oscuro);
+      background-image: linear-gradient(rgba(2, 6, 23, 0.88), rgba(2, 6, 23, 0.92)), url('fondo.jpg');
+      background-size: cover;
+      background-position: center;
+      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--texto-claro);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.8vh 2vw;
+    }
+
+    /* CONTENEDOR PRINCIPAL DE LA LÁMINA */
+    .lamina-sheet {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--borde-panel);
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 0 40px rgba(176, 108, 67, 0.05);
+      padding: 2vh 2.2vw;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1.4vh;
+    }
+
+    /* HEADER / TÍTULO */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid rgba(176, 108, 67, 0.25);
+      padding-bottom: 1.1vh;
+    }
+
+    .titulo-grupo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35vh;
+    }
+
+    .etiqueta-superior {
+      font-size: 12pt;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--terracota-claro);
+    }
+
+    h1 {
+      font-size: 25pt;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--terracota);
+      text-shadow: 0 0 20px rgba(176, 108, 67, 0.35);
+      line-height: 1.05;
+    }
+
+    .linea-acento {
+      width: 110px;
+      height: 3px;
+      background-color: var(--terracota);
+      border-radius: 2px;
+      box-shadow: 0 0 12px var(--terracota);
+      margin-top: 0.25vh;
+    }
+
+    /* NOMBRE EN LA MISMA LÍNEA VERTICAL QUE EL TÍTULO H1 */
+    .meta-datos {
+      text-align: right;
+      font-size: 12.5pt;
+      font-weight: 600;
+      color: var(--texto-claro);
+      letter-spacing: 0.5px;
+      height: 26.25pt;
+      display: flex;
+      align-items: center;
+      margin-bottom: calc(0.25vh + 3px);
+    }
+
+    /* CUERPO PRINCIPAL: SECCIÓN 02 AMPLIADA */
+    main {
+      display: grid;
+      grid-template-columns: 0.96fr 2.1fr;
+      gap: 1.4vw;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--fondo-panel);
+      border: 1px solid var(--borde-panel);
+      border-radius: 12px;
+      padding: 1.6vh 1.4vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .panel-titulo {
+      font-size: 12.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--terracota-claro);
+      margin-bottom: 0.85vh;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-titulo::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--terracota-claro);
+      box-shadow: 0 0 8px var(--terracota-claro);
+    }
+
+    /* COLUMNA IZQUIERDA: CONCEPTO DETALLADO */
+    .bloque-texto {
+      margin-bottom: 1vh;
+    }
+
+    .bloque-texto h3 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--texto-claro);
+      margin-bottom: 0.25vh;
+      letter-spacing: 0.4px;
+    }
+
+    .bloque-texto p {
+      font-size: 12pt;
+      font-weight: 300;
+      color: var(--texto-secundario);
+      line-height: 1.32;
+    }
+
+    .bloque-texto strong {
+      color: var(--terracota-claro);
+      font-weight: 600;
+    }
+
+    /* TARJETAS RESUMEN DE CUENCOS */
+    .nodos-resumen {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75vw;
+      margin-top: auto;
+    }
+
+    .nodo-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(176, 108, 67, 0.35);
+      border-radius: 10px;
+      padding: 0.85vh 0.75vw;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nodo-circulo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(30, 15, 10, 0.95);
+      border: 2px solid var(--terracota-claro);
+      box-shadow: 0 0 12px rgba(226, 139, 84, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 800;
+      font-size: 12pt;
+      color: var(--terracota-claro);
+      flex-shrink: 0;
+    }
+
+    .nodo-info {
+      font-size: 12pt;
+      line-height: 1.22;
+    }
+
+    .nodo-info span {
+      display: block;
+      font-weight: 700;
+      color: var(--texto-claro);
+    }
+
+    .nodo-info small {
+      color: var(--texto-tenue);
+      font-size: 12pt;
+    }
+
+    /* COLUMNA DERECHA: DIAGRAMA TÉCNICO CON MAYOR AIRE */
+    .diagrama-contenedor {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.15vh;
+      min-height: 0;
+    }
+
+    .svg-box {
+      width: 100%;
+      flex: 1.35;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(176, 108, 67, 0.25);
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.7vh 0.9vw;
+      min-height: 0;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      max-height: 44vh;
+    }
+
+    /* DETALLE DE FLUJO INFERIOR EN COLUMNA DERECHA */
+    .arquitectura-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85vw;
+    }
+
+    .paso-arq {
+      background: rgba(15, 23, 42, 0.78);
+      border-left: 3px solid var(--terracota);
+      padding: 0.85vh 0.85vw;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .paso-arq h4 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--terracota-claro);
+      margin-bottom: 0.2vh;
+    }
+
+    .paso-arq p {
+      font-size: 12pt;
+      font-weight: 300;
+      color: var(--texto-secundario);
+      line-height: 1.28;
+    }
+
+    /* FOOTER */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12pt;
+      color: var(--texto-tenue);
+      border-top: 1px solid rgba(176, 108, 67, 0.2);
+      padding-top: 0.75vh;
+    }
+
+    .footer-derecha {
+      color: var(--texto-secundario);
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    /* AJUSTE PARA EXPORTACIÓN A PDF */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lamina-sheet">
+    <!-- ENCABEZADO -->
+    <header>
+      <div class="titulo-grupo">
+        <span class="etiqueta-superior">Botón Interactivo • Interfaz Sonora Tangible</span>
+        <h1>HIDRO-RESONADOR</h1>
+        <div class="linea-acento"></div>
+      </div>
+      <div class="meta-datos">
+        Isidora Espinoza Lillo
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+      <!-- COLUMNA 1: CONCEPTO DETALLADO -->
+      <section class="panel">
+        <div>
+          <div class="panel-titulo">01. Concepto y Propuesta</div>
+
+          <div class="bloque-texto">
+            <h3>Inspiración y Enfoque (MIM)</h3>
+            <p>
+              Inspirado en las experiencias interactivas del <strong>Museo Interactivo Mirador (MIM)</strong>, reemplaza pulsadores mecánicos por <strong>agua salada</strong> para explorar la conductividad física y el sonido táctil.
+            </p>
+          </div>
+
+          <div class="bloque-texto">
+            <h3>Dinámica Bimanual</h3>
+            <p>
+              Al sostener la esfera conductiva con una mano y sumergir los dedos en cada cuenco con la otra, el cuerpo cierra la matriz de un teclado hackeado (<strong>Keyboard Hack</strong>) enviando señales digitales en tiempo real.
+            </p>
+          </div>
+
+          <div class="bloque-texto">
+            <h3>Síntesis y Respuesta Web</h3>
+            <p>
+              Genera tonos puros mediante <strong>Web Audio API</strong> sin archivos de audio externos, acompañando cada pulsación con ondas expansivas e iluminación en la interfaz.
+            </p>
+          </div>
+        </div>
+
+        <div class="nodos-resumen">
+          <div class="nodo-card">
+            <div class="nodo-circulo">DO</div>
+            <div class="nodo-info">
+              <span>Cuenco 1</span>
+              <small>S1-R2 • Shift<br>261.63 Hz</small>
+            </div>
+          </div>
+          <div class="nodo-card">
+            <div class="nodo-circulo">MI</div>
+            <div class="nodo-info">
+              <span>Cuenco 2</span>
+              <small>S3-R5 • F9/F10<br>329.63 Hz</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA 2: DIAGRAMA TÉCNICO CON MAYOR ESPACIO Y AIRE -->
+      <section class="panel">
+        <div class="panel-titulo">02. Arquitectura del Circuito y Síntesis Sonora</div>
+
+        <div class="diagrama-contenedor">
+          <!-- ESQUEMA VECTORIAL ESPACIADO -->
+          <div class="svg-box">
+            <svg viewBox="0 0 980 355" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e28b54"/>
+                </marker>
+                <marker id="flecha-azul" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+                </marker>
+                <marker id="flecha-blanca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f8fafc"/>
+                </marker>
+              </defs>
+
+              <!-- TÍTULOS DE ETAPA CON MÁS AIRE -->
+              <text x="195" y="25" fill="#e28b54" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1.6">1. INTERRUPTOR FLUIDO</text>
+              <text x="515" y="25" fill="#e28b54" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1.6">2. HARDWARE (PCB)</text>
+              <text x="820" y="25" fill="#e28b54" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1.6">3. WEB AUDIO API + UI</text>
+
+              <!-- DIVISORES VERTICALES -->
+              <line x1="402" y1="40" x2="402" y2="342" stroke="#334155" stroke-dasharray="5,5" stroke-width="1.2"/>
+              <line x1="646" y1="40" x2="646" y2="342" stroke="#334155" stroke-dasharray="5,5" stroke-width="1.2"/>
+
+              <!-- ========================================================= -->
+              <!-- ETAPA 1: INTERFAZ TANGIBLE                                -->
+              <!-- ========================================================= -->
+
+              <!-- ESFERA DE ALUMINIO -->
+              <g>
+                <circle cx="56" cy="148" r="24" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.2"/>
+                <circle cx="56" cy="148" r="16" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <rect x="78" y="143" width="13" height="10" rx="2" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2"/>
+                <text x="56" y="190" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">Esfera Aluminio</text>
+                <text x="56" y="206" fill="#cbd5e1" font-size="11" text-anchor="middle">Masa (Mano Izq.)</text>
+              </g>
+
+              <!-- PUENTE CONDUCTIVO DEL CUERPO HUMANO -->
+              <path d="M 56 216 L 56 322 L 326 322 L 326 286" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4,3"/>
+              <path d="M 180 322 L 180 286" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4,3"/>
+              <rect x="78" y="306" width="224" height="30" rx="15" fill="#0f172a" stroke="#e28b54" stroke-width="1.4"/>
+              <text x="190" y="325" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Puente Cuerpo Humano (Mano Der.)</text>
+
+              <!-- CUENCO 1 (DO) -->
+              <g>
+                <circle cx="180" cy="212" r="39" fill="rgba(176, 108, 67, 0.14)" stroke="#e28b54" stroke-width="2.2"/>
+                <circle cx="180" cy="212" r="29" fill="none" stroke="#b06c43" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <line x1="180" y1="192" x2="180" y2="210" stroke="#93c5fd" stroke-width="2.8"/>
+                <rect x="176" y="180" width="8" height="12" rx="2" fill="#0f172a" stroke="#60a5fa" stroke-width="1.2"/>
+                <text x="180" y="266" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">Cuenco 1 (DO)</text>
+                <text x="180" y="281" fill="#cbd5e1" font-size="11" text-anchor="middle">Agua + Sal</text>
+              </g>
+
+              <!-- CUENCO 2 (MI) -->
+              <g>
+                <circle cx="326" cy="212" r="39" fill="rgba(176, 108, 67, 0.14)" stroke="#e28b54" stroke-width="2.2"/>
+                <circle cx="326" cy="212" r="29" fill="none" stroke="#b06c43" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <line x1="326" y1="192" x2="326" y2="210" stroke="#f8fafc" stroke-width="2.8"/>
+                <rect x="322" y="180" width="8" height="12" rx="2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2"/>
+                <text x="326" y="266" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">Cuenco 2 (MI)</text>
+                <text x="326" y="281" fill="#cbd5e1" font-size="11" text-anchor="middle">Agua + Sal</text>
+              </g>
+
+              <!-- CABLES HACIA LA PLACA CON ETIQUETAS CORRIDAS A LA IZQUIERDA -->
+              <path d="M 91 148 C 145 148, 195 68, 422 68" fill="none" stroke="#cbd5e1" stroke-width="2.2"/>
+              <rect x="150" y="53" width="142" height="22" rx="6" fill="#020617" stroke="#475569" stroke-width="1"/>
+              <text x="221" y="68" fill="#f8fafc" font-size="11" font-weight="600" text-anchor="middle">Línea Común (Masa)</text>
+
+              <path d="M 180 180 C 180 110, 265 110, 422 110" fill="none" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#flecha-azul)"/>
+              <rect x="176" y="95" width="122" height="22" rx="6" fill="#020617" stroke="#3b82f6" stroke-width="1"/>
+              <text x="237" y="110" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle">Pin S1-R2 (Shift)</text>
+
+              <path d="M 326 180 C 326 152, 362 152, 422 152" fill="none" stroke="#f8fafc" stroke-width="2.5" marker-end="url(#flecha-blanca)"/>
+              <rect x="244" y="136" width="94" height="22" rx="6" fill="#020617" stroke="#94a3b8" stroke-width="1"/>
+              <text x="291" y="151" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Pin S3-R5</text>
+
+              <!-- ========================================================= -->
+              <!-- ETAPA 2: PLACA ENCODER (PCB) + SALIDA USB                 -->
+              <!-- ========================================================= -->
+              <rect x="432" y="54" width="46" height="128" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.8"/>
+              <circle cx="455" cy="112" r="13" fill="#020617" stroke="#334155" stroke-width="1.6"/>
+              <rect x="424" y="64" width="10" height="9" rx="1.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2"/>
+              <rect x="424" y="105" width="10" height="9" rx="1.5" fill="#0f172a" stroke="#60a5fa" stroke-width="1.2"/>
+              <rect x="424" y="147" width="10" height="9" rx="1.5" fill="#0f172a" stroke="#f8fafc" stroke-width="1.2"/>
+
+              <text x="455" y="204" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">Placa PCB</text>
+              <text x="455" y="220" fill="#cbd5e1" font-size="11" text-anchor="middle">Keyboard Hack</text>
+
+              <!-- CABLE Y CONECTOR USB -->
+              <path d="M 478 112 L 548 112" fill="none" stroke="#cbd5e1" stroke-width="3.2"/>
+              <rect x="548" y="94" width="44" height="36" rx="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.6"/>
+              <rect x="592" y="101" width="16" height="22" rx="1.5" fill="#cbd5e1"/>
+              <text x="572" y="150" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">Cable USB</text>
+              <text x="572" y="166" fill="#e28b54" font-size="11" font-weight="600" text-anchor="middle">Señal HID</text>
+
+              <path d="M 611 112 L 664 112" fill="none" stroke="#e28b54" stroke-width="2.8" marker-end="url(#flecha)"/>
+
+              <!-- ========================================================= -->
+              <!-- ETAPA 3: ARQUITECTURA DE SOFTWARE Y FEEDBACK              -->
+              <!-- ========================================================= -->
+              <rect x="670" y="46" width="290" height="290" rx="10" fill="#0f172a" stroke="#b06c43" stroke-width="2"/>
+
+              <!-- Bloque 1 -->
+              <rect x="688" y="62" width="254" height="50" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+              <text x="815" y="83" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">1. Lectura de Tecla (keydown)</text>
+              <text x="815" y="100" fill="#cbd5e1" font-size="11" text-anchor="middle">Shift → Canal 1  |  F9/F10 → Canal 2</text>
+
+              <line x1="815" y1="112" x2="815" y2="134" stroke="#e28b54" stroke-width="2.2" marker-end="url(#flecha)"/>
+
+              <!-- Bloque 2 -->
+              <rect x="688" y="138" width="254" height="58" rx="7" fill="rgba(176, 108, 67, 0.22)" stroke="#e28b54" stroke-width="1.6"/>
+              <text x="815" y="160" fill="#e28b54" font-size="12" font-weight="800" text-anchor="middle">2. Síntesis Web Audio API</text>
+              <text x="815" y="178" fill="#f8fafc" font-size="11" text-anchor="middle">OscillatorNode (Triangle): 261.63 / 329.63 Hz</text>
+
+              <line x1="815" y1="196" x2="815" y2="218" stroke="#e28b54" stroke-width="2.2" marker-end="url(#flecha)"/>
+
+              <!-- Bloque 3 -->
+              <rect x="688" y="222" width="254" height="96" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+              <text x="815" y="244" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">3. Audio + Interfaz Visual</text>
+              <text x="815" y="261" fill="#cbd5e1" font-size="11" text-anchor="middle">Envolvente 1.2s + Iluminación en Pantalla</text>
+
+              <circle cx="780" cy="292" r="14" fill="rgba(226, 139, 84, 0.22)" stroke="#e28b54" stroke-width="1.8"/>
+              <text x="780" y="296" fill="#e28b54" font-size="10" font-weight="800" text-anchor="middle">DO</text>
+
+              <circle cx="850" cy="292" r="14" fill="rgba(226, 139, 84, 0.22)" stroke="#e28b54" stroke-width="1.8"/>
+              <text x="850" y="296" fill="#e28b54" font-size="10" font-weight="800" text-anchor="middle">MI</text>
+            </svg>
+          </div>
+
+          <!-- RESUMEN DE ARQUITECTURA -->
+          <div class="arquitectura-grid">
+            <div class="paso-arq">
+              <h4>1. Conductividad Iónica</h4>
+              <p>La sal disuelta optimiza el paso de corriente entre la esfera, el cuerpo y cada cuenco.</p>
+            </div>
+            <div class="paso-arq">
+              <h4>2. Síntesis Nativa</h4>
+              <p>Audio generado en <strong>Web Audio API</strong> con onda triangular, sin archivos .mp3 o .wav.</p>
+            </div>
+            <div class="paso-arq">
+              <h4>3. Feedback Simultáneo</h4>
+              <p>Emite la frecuencia armónica junto con el destello visual en el nodo correspondiente.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PIE DE LÁMINA -->
+    <footer>
+      <div>Prototipo Funcional • Circuito Keyboard Hack</div>
+      <div class="footer-derecha">Diseño de Interfaces | U2</div>
+    </footer>
+  </div>
+
+</body>
+</html>
