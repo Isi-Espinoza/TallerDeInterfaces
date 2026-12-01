@@ -1,6 +1,6 @@
-# Proyecto 08 | Módulo 01 — Planeta Orbital (Interacción Natural y Visión por Computadora)
+# Proyecto 08 | Módulo 01 — Planeta Orbital: Interacción Natural
 
-Este repositorio contiene la documentación y el desarrollo del Módulo 01 para el **Taller de Interfaces**.
+Este repositorio contiene la documentación y el desarrollo del Módulo 01  del proyecto 08 para el **Taller de Interfaces**.
 
 ## Descripción del Proyecto
 
