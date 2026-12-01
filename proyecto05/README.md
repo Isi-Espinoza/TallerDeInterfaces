@@ -20,8 +20,8 @@ El proyecto promueve el desarrollo de la percepción sinestésica y la traducci�
 ## Estructura del Repositorio
 
 * **`websonificacion/`** : Contiene la interfaz web principal (`index.html`) y el archivo de imagen de soporte (`fondo.jpeg`) optimizados para la experiencia interactiva.
-* **`registresonificacion/`** : Almacena el archivo de audio resultante en formato WAV (`huella_sonora_...wav`) obtenido a partir del proceso de registro de la sonificación visual.
-* **`fotoregistro/`** : Almacena foto utilizada para realizar el registro de audio y prueba del proyecto.
+* **`registrosonificacion/`** : Almacena el archivo de audio resultante en formato WAV (`huella_sonora_...wav`) obtenido a partir del proceso de registro de la sonificación visual.
+* **`fotoregistro/`** : Almacena la foto utilizada para realizar el registro de audio y las prueba del proyecto.
 
 ## Tecnologías y Recursos
 
