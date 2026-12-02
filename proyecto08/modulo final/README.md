@@ -1,5 +1,5 @@
 
-# Encargo Final — El Redescubrimiento del Carménère: Historia y Territorio
+# Proyecto 08 | Módulo Final — El Redescubrimiento del Carménère
 
 Este repositorio contiene la documentación y el desarrollo del Encargo Final para el **Taller de Interfaces**.
 
