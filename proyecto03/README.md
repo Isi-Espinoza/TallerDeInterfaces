@@ -1,6 +1,6 @@
 # Proyecto 03 | Sintetizador Digital Max/MSP
 
-Este repositorio contiene la documentación y el desarrollo completo del proyecto 3 para el **Taller de Interfaces**.
+Este repositorio contiene la documentación y el desarrollo completo del proyecto 03 para el **Taller de Interfaces**.
 
 ## Descripción del Proyecto
 
