@@ -1,6 +1,6 @@
 # Proyecto 08 | Experiencias Interactivas
 
-Este repositorio contiene la documentación general y el desarrollo integral del proyecto 08 para el **Taller de Interfaces**, articulando tres módulos formativos y un módulo final en torno a la interacción en tiempo real, los gráficos 3D en la web y la comunicación visual.
+Este repositorio contiene la documentación general y el desarrollo integral del proyecto 08 para el **Taller de Interfaces**, articulando tres módulos formativos y un módulo final en torno a la **interacción en tiempo real**, los **gráficos 3D** en la web y la **comunicación visual**.
 
 ## Descripción del Proyecto
 
