@@ -1,4 +1,4 @@
-# Proyecto 08 | Módulo 02 — Arrecife, Palmeras y Tortuga: WebAR por Marcador
+# Proyecto 08 | Módulo 02 — WebAR por Marcador
 
 Este repositorio contiene la documentación y el desarrollo del Módulo 02 del proyecto 08 para el **Taller de Interfaces** (por Isidora Belén Espinoza Lillo).
 
