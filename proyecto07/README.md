@@ -1,6 +1,6 @@
 # Proyecto 07 | Consola y Sintetizador Interactivo
 
-Este repositorio contiene la documentación y el desarrollo completo del proyecto 7 para el **Taller de Interfaces**.
+Este repositorio contiene la documentación y el desarrollo completo del proyecto 07 para el **Taller de Interfaces**.
 
 ## Descripción del Proyecto
 
