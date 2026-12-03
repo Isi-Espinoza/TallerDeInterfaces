@@ -1,6 +1,6 @@
 # Proyecto 01 | Lámina de Interfaz & Simulador — Cafetera Frigidaire
 
-Este repositorio contiene la documentación y el desarrollo completo del proyecto 1 para el Taller de Interfaces .
+Este repositorio contiene la documentación y el desarrollo completo del proyecto 01 para el Taller de Interfaces .
 ## Descripción del Proyecto
 
 "Lámina de Interfaz & Simulador — Cafetera Frigidaire" es una experiencia interactiva para la web centrada en el desglose técnico de interfaz (HMI) y la simulación operativa de una cafetera Frigidaire (Dosis Directa / Espresso Compacta).
