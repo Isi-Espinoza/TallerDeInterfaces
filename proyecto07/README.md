@@ -16,6 +16,7 @@ Permite la lectura bidireccional mediante *Web Serial API* para modular la inten
 * **`fotos/`** : Registro fotográfico y esquemas de conexión del prototipo ensamblado.
 * **`consola web/`** : Contiene la aplicación web (index.html) y la interfaz visual de la experiencia de la consola web.
 * **`laminadiagrama/`** : Contiene la aplicación web (index.html) y la interfaz visual de la lámina del diagrama de funcionamiento.
+* **`registrovideo/`**: Carpeta que almacena el registro audiovisual de demostración (registrovideoconsola.mp4) en formato horizontal 16:9, mostrando el funcionamiento del prototipo y la interacción en tiempo real.
 
 ## Tecnologías y Recursos
 
