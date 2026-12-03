@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lámina de Interfaz & Simulador — Cafetera Frigidaire</title>
+    <!-- HTML2Canvas para exportación HD a PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-sheet: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #cbd5e1;
+            --border-subtle: #e2e8f0;
+            --text-title: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --accent-blue: #2563eb;
+            --accent-amber: #d97706;
+            --accent-emerald: #059669;
+            --shadow-sheet: 0 10px 20px -8px rgba(15, 23, 42, 0.05);
+            --radius-main: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+            background-color: #f1f5f9;
+            background-image:
+                linear-gradient(to right, rgba(203, 213, 225, 0.3) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(203, 213, 225, 0.3) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-body);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 50px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .brand-info h1 {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text-title);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-badge {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.66rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .brand-info p {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: -1px;
+        }
+
+        .header-actions-group {
+            display: flex;
+            align-items: center;
+            background-color: #f1f5f9;
+            padding: 2px;
+            border-radius: 8px;
+            gap: 4px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-card);
+            color: var(--accent-blue);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .btn-export-icon {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-export-icon:hover {
+            background-color: #1e293b;
+        }
+
+        main {
+            flex: 1;
+            padding: 6px 14px;
+            width: 100%;
+            height: calc(100vh - 76px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .view-panel {
+            display: none;
+            height: 100%;
+            width: 100%;
+        }
+
+        .view-panel.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .poster-container {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-main);
+            padding: 8px 14px;
+            box-shadow: var(--shadow-sheet);
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .poster-header {
+            padding-bottom: 5px;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            margin-bottom: 5px;
+        }
+
+        .poster-header h2 {
+            font-size: 1.22rem;
+            color: var(--text-title);
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .poster-header p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .interactive-wrapper {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        .connections-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .three-column-layout {
+            display: grid;
+            grid-template-columns: minmax(315px, 385px) 1fr minmax(315px, 385px);
+            gap: 10px;
+            align-items: center;
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .column-title {
+            font-size: 0.88rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 4px;
+            padding-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 2px solid;
+        }
+
+        .column-inputs .column-title {
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .column-outputs .column-title {
+            color: var(--accent-amber);
+            border-color: var(--accent-amber);
+        }
+
+        .cards-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            justify-content: space-between;
+            height: calc(100% - 24px);
+        }
+
+        .card-item {
+            background: #ffffff;
+            border: 1.2px solid var(--border-subtle);
+            border-radius: 7px;
+            padding: 4px 8px;
+            transition: all 0.15s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-item:hover, .card-item.active-hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.1);
+            background: #f8fafc;
+        }
+
+        .column-outputs .card-item:hover, .column-outputs .card-item.active-hover {
+            border-color: var(--accent-amber);
+            box-shadow: 0 3px 8px rgba(217, 119, 6, 0.1);
+        }
+
+        .card-header-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 1px;
+        }
+
+        .card-number {
+            font-size: 0.72rem;
+            font-weight: 900;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            background-color: var(--text-title);
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-title);
+            line-height: 1.15;
+            flex-grow: 1;
+        }
+
+        .badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 10px;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .badge-fisica { background-color: #eff6ff; color: #1d4ed8; }
+        .badge-visual { background-color: #f0fdf4; color: #15803d; }
+        .badge-acustica { background-color: #faf5ff; color: #6b21a8; }
+        .badge-energia { background-color: #fff7ed; color: #c2410c; }
+        .badge-materia { background-color: #fef3c7; color: #92400e; }
+        .badge-termica { background-color: #fef2f2; color: #b91c1c; }
+
+        .card-desc {
+            font-size: 0.84rem;
+            color: var(--text-body);
+            line-height: 1.18;
+        }
+
+        /* Columna central con ilustración amplia de la cafetera */
+        .column-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            padding: 0;
+            position: relative;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .appliance-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        .appliance-svg {
+            width: 100%;
+            height: 100%;
+            max-width: 440px;
+            max-height: 410px;
+            display: block;
+            overflow: visible;
+        }
+
+        /* Franja compacta de clasificación entre lámina y secuencia de uso */
+        .classification-strip {
+            margin-top: 5px;
+            padding-top: 4px;
+            border-top: 1px dashed var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .classification-strip-title,
+        .classification-title {
+            font-size: 0.88rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-title);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .classification-columns {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .classification-col {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 4px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.02);
+        }
+
+        .classification-col-label,
+        .classification-item-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            padding: 1px 5px;
+            border-radius: 6px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .classification-col-text,
+        .classification-item-desc {
+            font-size: 0.78rem;
+            color: var(--text-body);
+            line-height: 1.15;
+        }
+
+        /* Secuencia interactiva de uso */
+        .workflow-section {
+            margin-top: 5px;
+            padding-top: 4px;
+            border-top: 1px dashed var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .workflow-title {
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-title);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .workflow-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+
+        .workflow-step-card {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 4px 7px;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease;
+        }
+
+        .workflow-step-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        .step-num {
+            font-size: 0.64rem;
+            font-weight: 900;
+            color: var(--accent-blue);
+            background: #eff6ff;
+            padding: 1px 5px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-bottom: 1px;
+        }
+
+        .step-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-title);
+            margin-bottom: 1px;
+            line-height: 1.1;
+        }
+
+        .step-desc {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            line-height: 1.15;
+        }
+
+        /* Estilos Simulador Interactivo Realista Ampliado */
+        .gui-container {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-main);
+            padding: 14px 20px;
+            box-shadow: var(--shadow-sheet);
+            max-width: 100%;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .sim-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .sim-top-bar h2 {
+            font-size: 1.32rem;
+            font-weight: 900;
+            color: var(--text-title);
+            letter-spacing: -0.01em;
+        }
+
+        .sim-top-bar p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .sim-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sim-action-pill {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-title);
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 7px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .sim-action-pill:hover {
+            border-color: var(--accent-blue);
+            background: #f8fafc;
+        }
+
+        .sim-action-pill.active-audio {
+            border-color: var(--accent-emerald);
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .gui-layout {
+            display: grid;
+            grid-template-columns: minmax(320px, 1.15fr) minmax(280px, 1fr) minmax(320px, 1.15fr);
+            gap: 16px;
+            align-items: stretch;
+            flex: 1;
+            height: 100%;
+            min-height: 0;
+            margin-top: 10px;
+        }
+
+        .sim-panel {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .sim-panel-title {
+            font-size: 0.84rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-title);
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .gui-btn {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid #cbd5e1;
+            padding: 10px 13px;
+            min-height: 40px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: var(--text-title);
+            cursor: pointer;
+            box-shadow: 0 2px 0 #cbd5e1;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .gui-btn:hover:not(:disabled) {
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+
+        .gui-btn:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 0 0 #cbd5e1;
+        }
+
+        .gui-btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .gui-btn.state-on {
+            border-color: #ef4444;
+            background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+        }
+
+        .gui-btn.state-locked {
+            border-color: #2563eb;
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+        }
+
+        .state-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .state-tag.good { background: #dcfce7; color: #15803d; }
+        .state-tag.warn { background: #fef3c7; color: #b45309; }
+        .state-tag.off { background: #f1f5f9; color: #64748b; }
+
+        .indicator-led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            border: 1px solid #94a3b8;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .led-power.active { background-color: #ef4444; border-color: #b91c1c; box-shadow: 0 0 8px #ef4444; }
+        .led-short.active { background-color: #3b82f6; border-color: #1d4ed8; box-shadow: 0 0 8px #3b82f6; }
+        .led-long.active { background-color: #10b981; border-color: #047857; box-shadow: 0 0 8px #10b981; }
+
+        .tank-control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 8px 11px;
+            min-height: 38px;
+        }
+
+        .tank-control-row label {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--text-title);
+        }
+
+        .tank-control-row input[type="range"] {
+            flex: 1;
+            accent-color: #2563eb;
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .tank-control-row span {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #1e40af;
+            min-width: 72px;
+            text-align: right;
+        }
+
+        .brew-buttons-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .brew-buttons-row .gui-btn {
+            height: 100%;
+            min-height: 44px;
+            font-size: 0.88rem;
+        }
+
+        /* Panel Central: Escena Realista en Vivo Ampliada */
+        .live-stage-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .sim-machine-svg {
+            width: 100%;
+            height: 100%;
+            max-width: 390px;
+            max-height: 390px;
+            display: block;
+        }
+
+        @keyframes streamPulse {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -18; }
+        }
+
+        .animated-stream {
+            animation: streamPulse 0.35s linear infinite;
+        }
+
+        @keyframes steamFloat {
+            0% { opacity: 0; transform: translateY(4px); }
+            40% { opacity: 0.8; }
+            100% { opacity: 0; transform: translateY(-14px); }
+        }
+
+        .steam-wisp {
+            animation: steamFloat 1.8s ease-out infinite;
+        }
+
+        /* Panel Derecho: Telemetría HMI y Niveles Ampliados */
+        .output-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 11px 13px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 0;
+        }
+
+        .output-box h4 {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-badge.on { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .status-badge.heating { background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .status-badge.brewing { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; animation: pulse 1.1s infinite; }
+        .status-badge.alert { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .telemetry-cell {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 8px 8px;
+            text-align: center;
+        }
+
+        .telemetry-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .telemetry-value {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: var(--text-title);
+            margin-top: 2px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb 0%, #d97706 100%);
+            transition: width 0.2s linear;
+        }
+
+        .visual-cup-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 14px;
+            padding: 6px 0;
+            flex: 1;
+        }
+
+        .cup-graphic {
+            width: 56px;
+            height: 66px;
+            border: 2.8px solid #475569;
+            border-radius: 0 0 14px 14px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.95);
+            margin: 0 auto 4px;
+        }
+
+        .coffee-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #92400e 0%, #451a03 100%);
+            transition: height 0.25s ease;
+        }
+
+        .water-tank-bar {
+            width: 24px;
+            height: 66px;
+            border: 2.4px solid #94a3b8;
+            border-radius: 5px;
+            position: relative;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin: 0 auto 4px;
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #3b82f6;
+            transition: height 0.3s ease;
+        }
+
+        .sim-log-line {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-body);
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 8px 10px;
+            line-height: 1.3;
+            flex-shrink: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(255, 255, 255, 0.95);
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 960px) {
+            html, body {
+                overflow: auto;
+                height: auto;
+                max-height: none;
+            }
+            main {
+                height: auto;
+                overflow: visible;
+            }
+            .three-column-layout,
+            .gui-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .classification-columns {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .workflow-steps-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gui-container {
+                max-height: none;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-info">
+            <h1>Lámina de Desglose de Interfaz de Usuario</h1>
+            <p>Análisis de Sistemas de Entrada (Inputs) y Salida (Outputs) / HMI / Infografía Técnica</p>
+        </div>
+
+        <div class="header-actions-group">
+            <button class="tab-btn active" id="tab-poster-btn" onclick="switchTab('poster')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                Lámina Técnica
+            </button>
+            <button class="tab-btn" id="tab-gui-btn" onclick="switchTab('gui')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                Simulador Interactivo
+            </button>
+            <button class="btn-export-icon" onclick="exportToPNG()" title="Exportar lámina como PNG">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Pestaña 1: Lámina Técnica -->
+        <section id="view-poster" class="view-panel active">
+            <div class="poster-container" id="capture-area">
+                <div class="poster-header">
+                    <div>
+                        <h2>
+                            Lámina de Interfaz
+                            <span class="brand-badge">FRIGIDAIRE</span>
+                        </h2>
+                        <p>Modelo: Cafetera Frigidaire Dosis Directa / Espresso Compacta</p>
+                    </div>
+                </div>
+
+                <div class="interactive-wrapper" id="wrapper-area">
+                    <svg class="connections-svg" id="connections-svg"></svg>
+
+                    <div class="three-column-layout">
+                        <!-- Columna Izquierda: Inputs -->
+                        <div class="column-inputs" style="height: 100%;">
+                            <div class="column-title">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                                Entradas (Inputs)
+                            </div>
+                            <div class="cards-stack">
+                                <div class="card-item" id="card-in-1" onmouseenter="highlightConnection('in-1')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">1</span>
+                                        <span class="card-title">Depósito de Agua Graduado</span>
+                                        <span class="badge badge-fisica">Física / Mecánica</span>
+                                    </div>
+                                    <div class="card-desc">Contenedor posterior transparente con marcas de nivel para agua limpia.</div>
+                                </div>
+
+                                <div class="card-item" id="card-in-4" onmouseenter="highlightConnection('in-4')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">2</span>
+                                        <span class="card-title">Botonera de Control (3 Botones)</span>
+                                        <span class="badge badge-fisica">Pulsadores</span>
+                                    </div>
+                                    <div class="card-desc">Interruptores frontales para Power, Carga Corta (Espresso) y Carga Larga (Lungo).</div>
+                                </div>
+
+                                <div class="card-item" id="card-in-3" onmouseenter="highlightConnection('in-3')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">3</span>
+                                        <span class="card-title">Palanca de Seguro / Bloqueo</span>
+                                        <span class="badge badge-fisica">Mecánica</span>
+                                    </div>
+                                    <div class="card-desc">Mecanismo manual de palanca superior para fijar y sellar el portafiltro.</div>
+                                </div>
+
+                                <div class="card-item" id="card-in-2" onmouseenter="highlightConnection('in-2')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">4</span>
+                                        <span class="card-title">Portafiltro Extraíble</span>
+                                        <span class="badge badge-fisica">Mecánica</span>
+                                    </div>
+                                    <div class="card-desc">Compartimento desmontable donde se coloca la dosis de café o cápsula.</div>
+                                </div>
+
+                                <div class="card-item" id="card-in-5" onmouseenter="highlightConnection('in-5')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">5</span>
+                                        <span class="card-title">Cable de Alimentación Eléctrica</span>
+                                        <span class="badge badge-energia">Eléctrica</span>
+                                    </div>
+                                    <div class="card-desc">Conexión a la red de corriente para energizar la tarjeta electrónica y caldera.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Central: Ilustración Amplia de la Cafetera -->
+                        <div class="column-center">
+                            <div class="appliance-container">
+                                <svg class="appliance-svg" id="appliance-svg" viewBox="0 0 540 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Depósito de agua posterior -->
+                                    <path d="M 118,62 L 188,62 L 188,376 A 12,12 0 0 1 176,388 L 130,388 A 12,12 0 0 1 118,376 Z" fill="#93c5fd" opacity="0.6" stroke="#2563eb" stroke-width="2.4"/>
+                                    <path d="M 118,164 L 188,164 L 188,376 A 12,12 0 0 1 176,388 L 130,388 A 12,12 0 0 1 118,376 Z" fill="#3b82f6" opacity="0.85"/>
+                                    <text x="128" y="88" font-family="Inter, sans-serif" font-size="12" font-weight="900" fill="#1e40af">MAX</text>
+
+                                    <!-- Cuerpo principal metálico estilizado -->
+                                    <path d="M 188,44 L 404,44 C 426,44 438,58 438,78 L 438,186 L 340,186 L 340,478 C 340,502 318,512 284,512 L 204,512 C 188,512 188,498 188,478 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="3.2"/>
+                                    <path d="M 188,44 L 210,44 L 210,512 L 204,512 C 188,512 188,498 188,478 Z" fill="#f1f5f9"/>
+
+                                    <!-- Panel superior negro de botones -->
+                                    <path d="M 204,44 L 404,44 C 426,44 438,58 438,78 L 438,186 L 204,186 Z" fill="#0f172a"/>
+                                    <text x="278" y="80" font-family="Inter, sans-serif" font-size="15" font-weight="900" fill="#ffffff" letter-spacing="1.6">FRIGIDAIRE</text>
+
+                                    <!-- Botón Power -->
+                                    <circle cx="248" cy="132" r="17" fill="#1e293b" stroke="#ef4444" stroke-width="3.2"/>
+                                    <path d="M 248,124 L 248,132 M 243.5,126.5 A 7,7 0 1 1 252.5,126.5" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+
+                                    <!-- Botón Short -->
+                                    <circle cx="310" cy="132" r="17" fill="#1e293b" stroke="#3b82f6" stroke-width="3.2"/>
+                                    <rect x="304.5" y="123" width="11" height="18" rx="2.2" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+
+                                    <!-- Botón Long -->
+                                    <circle cx="372" cy="132" r="17" fill="#1e293b" stroke="#10b981" stroke-width="3.2"/>
+                                    <rect x="365.5" y="121" width="13" height="22" rx="2.2" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+
+                                    <!-- Palanca de bloqueo superior -->
+                                    <path d="M 398,162 C 454,162 488,140 516,126 C 526,120 535,133 524,143 C 494,166 448,182 398,182 Z" fill="#334155" stroke="#0f172a" stroke-width="2.2"/>
+
+                                    <!-- Portafiltro -->
+                                    <path d="M 340,186 L 408,186 L 396,250 L 352,250 Z" fill="#1e293b"/>
+                                    <rect x="365" y="250" width="18" height="17" rx="3" fill="#0f172a"/>
+
+                                    <!-- Boquilla & Chorro de café -->
+                                    <rect x="371" y="267" width="7" height="9" fill="#475569"/>
+                                    <line x1="374.5" y1="276" x2="374.5" y2="404" stroke="#78350f" stroke-width="4.5" stroke-dasharray="6.5 3.5"/>
+
+                                    <!-- Vapor / Humo emergente -->
+                                    <path d="M 362,388 C 356,366 368,354 362,332 C 356,310 368,298 362,276" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" opacity="0.65" fill="none"/>
+                                    <path d="M 386,388 C 380,366 392,354 386,332 C 380,310 392,298 386,276" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" opacity="0.65" fill="none"/>
+
+                                    <!-- Taza -->
+                                    <rect x="349" y="394" width="50" height="54" rx="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.8"/>
+                                    <rect x="352" y="416" width="44" height="29" rx="2.5" fill="#78350f"/>
+                                    <path d="M 335,405 C 326,405 326,434 335,434" fill="none" stroke="#0f172a" stroke-width="2.8"/>
+
+                                    <!-- Base antigoteo metálica -->
+                                    <path d="M 320,462 L 486,462 C 498,462 504,471 504,482 L 504,496 C 504,513 482,520 452,520 L 320,520 Z" fill="#0f172a"/>
+                                    <ellipse cx="403" cy="462" rx="72" ry="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.2"/>
+
+                                    <!-- Cable eléctrico y enchufe llevados hacia el borde exterior izquierdo -->
+                                    <path d="M 188,462 C 138,472 104,492 74,484 C 46,476 54,442 42,438" fill="none" stroke="#334155" stroke-width="6.8" stroke-linecap="round"/>
+                                    <path d="M 32,428 L 49,444 L 36,458 Z" fill="#1e293b"/>
+                                    <line x1="27" y1="426" x2="18" y2="417" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+                                    <line x1="34" y1="419" x2="25" y2="410" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+
+                                    <!-- Puntos objetivo de conexión Inputs recalibrados -->
+                                    <circle id="target-in-1" cx="140" cy="110" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-in-4" cx="215" cy="135" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-in-3" cx="445" cy="156" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-in-2" cx="384" cy="218" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-in-5" cx="40" cy="442" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+
+                                    <!-- Puntos objetivo de conexión Outputs recalibrados -->
+                                    <circle id="target-out-1" cx="420" cy="84" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-out-2" cx="372" cy="132" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-out-3" cx="374.5" cy="336" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+                                    <circle id="target-out-4" cx="374.5" cy="422" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Outputs -->
+                        <div class="column-outputs" style="height: 100%;">
+                            <div class="column-title">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                Salidas (Outputs)
+                            </div>
+                            <div class="cards-stack">
+                                <div class="card-item" id="card-out-1" onmouseenter="highlightConnection('out-1')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">1</span>
+                                        <span class="card-title">Sonido del Motor / Bomba</span>
+                                        <span class="badge badge-acustica">Acústica</span>
+                                    </div>
+                                    <div class="card-desc">Ruido de alta frecuencia generado por la bomba durante la presurización.</div>
+                                </div>
+
+                                <div class="card-item" id="card-out-2" onmouseenter="highlightConnection('out-2')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">2</span>
+                                        <span class="card-title">Retroiluminación LED</span>
+                                        <span class="badge badge-visual">Lumínica</span>
+                                    </div>
+                                    <div class="card-desc">Indicadores luminosos alrededor de botones para estado encendido y preparación.</div>
+                                </div>
+
+                                <div class="card-item" id="card-out-3" onmouseenter="highlightConnection('out-3')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">3</span>
+                                        <span class="card-title">Extracción de Café Líquido</span>
+                                        <span class="badge badge-materia">Materia</span>
+                                    </div>
+                                    <div class="card-desc">Chorro caliente a presión vertido a través de las boquillas hacia la taza.</div>
+                                </div>
+
+                                <div class="card-item" id="card-out-4" onmouseenter="highlightConnection('out-4')" onmouseleave="clearHighlights()">
+                                    <div class="card-header-line">
+                                        <span class="card-number">4</span>
+                                        <span class="card-title">Aroma y Vapor Caliente</span>
+                                        <span class="badge badge-termica">Térmica / Olfativa</span>
+                                    </div>
+                                    <div class="card-desc">Emanación de calor y compuestos aromáticos característicos del café preparado.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Franja compacta tipo columna con el significado de cada clasificación -->
+                <div class="classification-strip">
+                    <div class="classification-strip-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+                        SIGNIFICADO DE CLASIFICACIÓN DE CONEXIONES Y TIPOLOGÍA
+                    </div>
+                    <div class="classification-columns">
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-fisica">Física / Mecánica</span>
+                            <span class="classification-col-text">Interacción tangible o movimiento y ensamble mecánico de piezas.</span>
+                        </div>
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-fisica">Pulsadores</span>
+                            <span class="classification-col-text">Interruptores momentáneos de control eléctrico al presionarse.</span>
+                        </div>
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-energia">Eléctrica</span>
+                            <span class="classification-col-text">Suministro o señal de corriente desde la red eléctrica.</span>
+                        </div>
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-acustica">Acústica</span>
+                            <span class="classification-col-text">Sonido o vibración audible generada por la bomba.</span>
+                        </div>
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-visual">Lumínica</span>
+                            <span class="classification-col-text">Señales visuales emitidas mediante indicadores LED.</span>
+                        </div>
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-materia">Materia</span>
+                            <span class="classification-col-text">Flujo físico de líquido o café extraído hacia la taza.</span>
+                        </div>
+                        <div class="classification-col">
+                            <span class="classification-col-label badge-termica">Térmica / Olfativa</span>
+                            <span class="classification-col-text">Calor y aroma liberados durante la preparación y servido.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secuencia interactiva de uso -->
+                <div class="workflow-section">
+                    <div class="workflow-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Secuencia Interactiva de Uso (Flujo de Trabajo)
+                    </div>
+                    <div class="workflow-steps-grid">
+                        <div class="workflow-step-card">
+                            <span class="step-num">PASO 1</span>
+                            <div class="step-title">Energizado</div>
+                            <div class="step-desc">Conectar cable y encender botón Power.</div>
+                        </div>
+                        <div class="workflow-step-card">
+                            <span class="step-num">PASO 2</span>
+                            <div class="step-title">Carga de Agua</div>
+                            <div class="step-desc">Llenar el depósito posterior según la medida.</div>
+                        </div>
+                        <div class="workflow-step-card">
+                            <span class="step-num">PASO 3</span>
+                            <div class="step-title">Dosis/Portafiltro</div>
+                            <div class="step-desc">Insertar la dosis de café en el portafiltro.</div>
+                        </div>
+                        <div class="workflow-step-card">
+                            <span class="step-num">PASO 4</span>
+                            <div class="step-title">Bloqueo</div>
+                            <div class="step-desc">Bajar la palanca para sellar herméticamente.</div>
+                        </div>
+                        <div class="workflow-step-card">
+                            <span class="step-num">PASO 5</span>
+                            <div class="step-title">Selección</div>
+                            <div class="step-desc">Pulsar botón de carga corta o larga.</div>
+                        </div>
+                        <div class="workflow-step-card">
+                            <span class="step-num">PASO 6</span>
+                            <div class="step-title">Servido</div>
+                            <div class="step-desc">Extracción del café en taza y disfrute.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pestaña 2: Simulador Interactivo Realista -->
+        <section id="view-gui" class="view-panel">
+            <div class="gui-container">
+                <div class="sim-top-bar">
+                    <div>
+                        <h2>Simulador de Panel de Control — Frigidaire</h2>
+                        <p>Flujo realista: Red 220V · Calentamiento de caldera (92°C) · Depósito · Portafiltro · Bloqueo · Extracción</p>
+                    </div>
+                    <div class="sim-header-actions">
+                        <button class="sim-action-pill active-audio" id="sim-audio-btn" onclick="toggleAudio()">
+                            <span id="sim-audio-label">Audio Bomba: ON</span>
+                        </button>
+                        <button class="sim-action-pill" onclick="emptyCup()">Vaciar Taza</button>
+                        <button class="sim-action-pill" onclick="resetSim()">Reiniciar</button>
+                    </div>
+                </div>
+
+                <div class="gui-layout">
+                    <!-- Columna 1: Controles Físicos y HMI -->
+                    <div class="sim-panel">
+                        <div class="sim-panel-title">
+                            <span>1. Entradas Físicas y HMI</span>
+                            <span id="plug-status-tag" class="state-tag good">220V CONECTADO</span>
+                        </div>
+
+                        <button class="gui-btn" id="sim-btn-plug" onclick="togglePlug()">
+                            <span>Enchufe Red Eléctrica (220V)</span>
+                            <span class="state-tag good" id="plug-btn-badge">ENCHUFADO</span>
+                        </button>
+
+                        <button class="gui-btn" id="sim-btn-power" onclick="togglePower()">
+                            <span>Botón Encendido (Power)</span>
+                            <div class="indicator-led led-power" id="led-power"></div>
+                        </button>
+
+                        <div class="tank-control-row">
+                            <label for="water-slider" style="font-size: 0.74rem; font-weight: 800; color: var(--text-title);">Agua:</label>
+                            <input type="range" id="water-slider" min="0" max="100" value="100" oninput="setWaterLevel(this.value)">
+                            <span id="water-ml-label">500 ml</span>
+                        </div>
+                        <button class="gui-btn" id="sim-btn-refill" onclick="refillWater()" style="padding: 8px 12px;">
+                            <span>Rellenar Depósito al Máximo (500 ml)</span>
+                            <span class="state-tag">100%</span>
+                        </button>
+
+                        <button class="gui-btn" id="sim-btn-portafilter" onclick="togglePortafilter()">
+                            <span>Portafiltro con Dosis de Café</span>
+                            <span class="state-tag good" id="portafilter-badge">INSERTADO</span>
+                        </button>
+
+                        <button class="gui-btn" id="sim-btn-lever" onclick="toggleLever()">
+                            <span>Palanca de Seguro / Bloqueo</span>
+                            <span class="state-tag good" id="lever-badge">SELLADO</span>
+                        </button>
+
+                        <div class="brew-buttons-row">
+                            <button class="gui-btn" id="sim-btn-short" onclick="runBrew('short')" disabled>
+                                <span>Short (40 ml)</span>
+                                <div class="indicator-led led-short" id="led-short"></div>
+                            </button>
+                            <button class="gui-btn" id="sim-btn-long" onclick="runBrew('long')" disabled>
+                                <span>Long (110 ml)</span>
+                                <div class="indicator-led led-long" id="led-long"></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Columna 2: Escena Animada en Tiempo Real -->
+                    <div class="sim-panel">
+                        <div class="sim-panel-title">
+                            <span>2. Respuesta Física en Vivo</span>
+                            <span id="lock-indicator-tag" class="state-tag good">SELLADO</span>
+                        </div>
+
+                        <div class="live-stage-box">
+                            <svg class="sim-machine-svg" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Depósito de agua dinámico -->
+                                <rect x="52" y="54" width="46" height="178" rx="7" fill="#e2e8f0" stroke="#2563eb" stroke-width="2.2"/>
+                                <rect id="sim-svg-water" x="54" y="56" width="42" height="174" rx="5" fill="#3b82f6" opacity="0.85"/>
+                                <text x="63" y="70" font-family="Inter, sans-serif" font-size="9" font-weight="900" fill="#0f172a">MAX</text>
+
+                                <!-- Cuerpo principal -->
+                                <path d="M 98,42 L 244,42 C 258,42 266,50 266,64 L 266,136 L 204,136 L 204,316 C 204,330 190,336 170,336 L 110,336 C 98,336 98,326 98,314 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+
+                                <!-- Panel superior -->
+                                <path d="M 108,42 L 244,42 C 258,42 266,50 266,64 L 266,136 L 108,136 Z" fill="#0f172a"/>
+                                <text x="152" y="66" font-family="Inter, sans-serif" font-size="11" font-weight="900" fill="#ffffff" letter-spacing="1.2">FRIGIDAIRE</text>
+
+                                <!-- LEDs en panel -->
+                                <circle id="sim-svg-led-power" cx="136" cy="96" r="10" fill="#1e293b" stroke="#ef4444" stroke-width="2.4"/>
+                                <circle id="sim-svg-led-short" cx="176" cy="96" r="10" fill="#1e293b" stroke="#3b82f6" stroke-width="2.4"/>
+                                <circle id="sim-svg-led-long" cx="216" cy="96" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2.4"/>
+
+                                <!-- Palanca de bloqueo (cambia ángulo según estado) -->
+                                <g id="sim-svg-lever" transform="rotate(0 242 122)">
+                                    <path d="M 240,116 C 282,116 306,102 326,92 C 333,88 339,97 331,104 C 309,120 276,131 240,131 Z" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+                                </g>
+
+                                <!-- Portafiltro (visible si está insertado) -->
+                                <g id="sim-svg-portafilter">
+                                    <path d="M 204,136 L 250,136 L 242,176 L 212,176 Z" fill="#1e293b"/>
+                                    <rect x="221" y="176" width="12" height="11" rx="2" fill="#0f172a"/>
+                                </g>
+
+                                <!-- Boquilla -->
+                                <rect x="225" y="187" width="4" height="6" fill="#475569"/>
+
+                                <!-- Chorro animado de café -->
+                                <line id="sim-svg-stream" x1="227" y1="193" x2="227" y2="270" stroke="#78350f" stroke-width="3.6" stroke-dasharray="6 3" opacity="0"/>
+
+                                <!-- Vapor animado -->
+                                <path class="steam-wisp" id="sim-svg-steam-1" d="M 216,262 C 212,248 220,240 216,226" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" opacity="0"/>
+                                <path class="steam-wisp" id="sim-svg-steam-2" d="M 238,262 C 234,248 242,240 238,226" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" opacity="0" style="animation-delay: 0.7s;"/>
+
+                                <!-- Taza con nivel de café dinámico -->
+                                <rect x="208" y="264" width="38" height="42" rx="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                                <rect id="sim-svg-coffee" x="210" y="304" width="34" height="0" rx="2" fill="#78350f"/>
+                                <path d="M 198,272 C 192,272 192,294 198,294" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+
+                                <!-- Base antigoteo -->
+                                <rect x="192" y="314" width="112" height="24" rx="7" fill="#0f172a"/>
+
+                                <!-- Cable y enchufe en borde izquierdo -->
+                                <path d="M 98,314 C 66,320 44,328 28,316" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+                                <circle id="sim-svg-plug-dot" cx="24" cy="313" r="6.5" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+                            </svg>
+                        </div>
+
+                        <div class="sim-log-line" id="sim-event-log">
+                            Listo para operar. Verifique temperatura de caldera (92°C), agua y sellado del portafiltro.
+                        </div>
+                    </div>
+
+                    <!-- Columna 3: Telemetría HMI y Contenedores -->
+                    <div class="sim-panel">
+                        <div class="sim-panel-title">
+                            <span>3. Telemetría HMI y Salidas</span>
+                            <span id="sim-mode-tag" class="state-tag off">STANDBY</span>
+                        </div>
+
+                        <div class="output-box">
+                            <h4>Estado Operativo</h4>
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                <span id="sim-status" class="status-badge">APAGADO</span>
+                            <div id="sim-status" class="status-badge">APAGADO</div>
+                            <span id="sim-brew-percent" style="font-size: 0.84rem; font-weight: 800; color: var(--text-title);">0%</span>
+                        </div>
+                        <p id="sim-message" style="font-size: 0.82rem; margin-top: 6px; color: var(--text-muted); line-height: 1.3;">
+                            Enchufe y presione Power para energizar la caldera.
+                        </p>
+                        <div class="progress-track">
+                                <div class="progress-fill" id="sim-progress-bar"></div>
+                            </div>
+
+                            <div class="telemetry-grid">
+                                <div class="telemetry-cell">
+                                    <div class="telemetry-label">Caldera</div>
+                                    <div class="telemetry-value" id="sim-temp-val">20°C</div>
+                                </div>
+                                <div class="telemetry-cell">
+                                    <div class="telemetry-label">Presión</div>
+                                    <div class="telemetry-value" id="sim-pressure-val">0 bar</div>
+                                </div>
+                                <div class="telemetry-cell">
+                                    <div class="telemetry-label">Taza</div>
+                                    <div class="telemetry-value" id="sim-cup-ml">0 ml</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="output-box" style="margin-bottom: 0;">
+                            <h4>Niveles Físicos (Agua / Café)</h4>
+                            <div class="visual-cup-wrapper">
+                                <div style="text-align: center;">
+                                    <div class="water-tank-bar">
+                                        <div class="water-fill" id="water-fill"></div>
+                                    </div>
+                                    <span id="water-pct-label" style="font-size: 0.78rem; font-weight: 800; color: #1d4ed8;">100%</span>
+                                </div>
+
+                                <div style="text-align: center;">
+                                    <div class="cup-graphic">
+                                        <div class="coffee-fill" id="coffee-fill"></div>
+                                    </div>
+                                    <span id="coffee-pct-label" style="font-size: 0.78rem; font-weight: 800; color: #78350f;">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Por Isidora Belén Espinoza Lillo © 2026
+    </footer>
+
+    <script>
+        let currentTab = 'poster';
+
+        // Estado físico y HMI del simulador
+        let isPluggedIn = true;
+        let isPowerOn = false;
+        let hasPortafilter = true;
+        let isLeverLocked = true;
+        let isBrewing = false;
+        let activeBrewType = null;
+        let waterLevel = 100;       // 0 a 100% (equivale a 0 - 500 ml)
+        let coffeeLevel = 0;      // 0 a 100% (equivale a 0 - 150 ml en taza)
+        let boilerTemp = 20;        // °C (objetivo 92°C)
+        let brewProgress = 0;     // 0 a 100%
+        let audioEnabled = true;
+        let heatInterval = null;
+        let audioCtx = null;
+
+        /**
+         * Inicializa o reanuda el contexto de Web Audio para síntesis de bomba/vapor.
+         */
+        function ensureAudioContext() {
+            if (!audioEnabled) return null;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /**
+         * Reproduce un sonido breve sintético de clic mecánico o pulso de bomba.
+         */
+        function playPumpPulse(durationSec = 0.25, freq = 115) {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + durationSec);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + durationSec + 0.02);
+            } catch (e) {
+                // Ignorar bloqueos de audio del navegador
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('sim-audio-btn');
+            const label = document.getElementById('sim-audio-label');
+            if (btn && label) {
+                btn.classList.toggle('active-audio', audioEnabled);
+                label.textContent = audioEnabled ? 'Audio Bomba: ON' : 'Audio Bomba: OFF';
+            }
+            if (audioEnabled) {
+                playPumpPulse(0.12, 160);
+            }
+        }
+
+        /**
+         * Cambia entre la lámina técnica y el simulador interactivo.
+         */
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('view-poster').classList.remove('active');
+            document.getElementById('view-gui').classList.remove('active');
+            document.getElementById('tab-poster-btn').classList.remove('active');
+            document.getElementById('tab-gui-btn').classList.remove('active');
+
+            if (tab === 'poster') {
+                document.getElementById('view-poster').classList.add('active');
+                document.getElementById('tab-poster-btn').classList.add('active');
+                setTimeout(drawConnections, 50);
+            } else {
+                document.getElementById('view-gui').classList.add('active');
+                document.getElementById('tab-gui-btn').classList.add('active');
+                updateUI();
+            }
+        }
+
+        /**
+         * Calcula y dibuja las líneas Bézier conectando tarjetas y puntos objetivo de la cafetera.
+         */
+        function drawConnections() {
+            const svg = document.getElementById('connections-svg');
+            const wrapper = document.getElementById('wrapper-area');
+            const applianceSvg = document.getElementById('appliance-svg');
+            if (!svg || !wrapper || !applianceSvg) return;
+
+            const wrapperRect = wrapper.getBoundingClientRect();
+            const svgRect = svg.getBoundingClientRect();
+            svg.setAttribute('width', wrapperRect.width);
+            svg.setAttribute('height', wrapperRect.height);
+            svg.innerHTML = '';
+
+            const ctm = applianceSvg.getScreenCTM();
+            const offsetX = svgRect.left - wrapperRect.left;
+            const offsetY = svgRect.top - wrapperRect.top;
+
+            const connections = [
+                { card: 'card-in-1', target: 'target-in-1', type: 'input' },
+                { card: 'card-in-4', target: 'target-in-4', type: 'input' },
+                { card: 'card-in-3', target: 'target-in-3', type: 'input' },
+                { card: 'card-in-2', target: 'target-in-2', type: 'input' },
+                { card: 'card-in-5', target: 'target-in-5', type: 'input' },
+                { card: 'card-out-1', target: 'target-out-1', type: 'output' },
+                { card: 'card-out-2', target: 'target-out-2', type: 'output' },
+                { card: 'card-out-3', target: 'target-out-3', type: 'output' },
+                { card: 'card-out-4', target: 'target-out-4', type: 'output' }
+            ];
+
+            connections.forEach(conn => {
+                const cardEl = document.getElementById(conn.card);
+                const targetEl = document.getElementById(conn.target);
+
+                if (cardEl && targetEl) {
+                    const cardRect = cardEl.getBoundingClientRect();
+
+                    let x1, y1;
+                    if (conn.type === 'input') {
+                        x1 = cardRect.right - wrapperRect.left;
+                        y1 = cardRect.top + cardRect.height / 2 - wrapperRect.top;
+                    } else {
+                        x1 = cardRect.left - wrapperRect.left;
+                        y1 = cardRect.top + cardRect.height / 2 - wrapperRect.top;
+                    }
+
+                    let x2, y2;
+                    const cx = parseFloat(targetEl.getAttribute('cx'));
+                    const cy = parseFloat(targetEl.getAttribute('cy'));
+
+                    if (ctm && typeof DOMPoint !== 'undefined') {
+                        const pt = new DOMPoint(cx, cy).matrixTransform(ctm);
+                        x2 = pt.x - wrapperRect.left + offsetX;
+                        y2 = pt.y - wrapperRect.top + offsetY;
+                    } else {
+                        const targetRect = targetEl.getBoundingClientRect();
+                        x2 = targetRect.left + targetRect.width / 2 - wrapperRect.left + offsetX;
+                        y2 = targetRect.top + targetRect.height / 2 - wrapperRect.top + offsetY;
+                    }
+
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const deltaX = Math.abs(x2 - x1) * 0.45;
+                    const controlX1 = conn.type === 'input' ? x1 + deltaX : x1 - deltaX;
+                    const controlX2 = conn.type === 'input' ? x2 - deltaX : x2 + deltaX;
+
+                    const d = `M ${x1} ${y1} C ${controlX1} ${y1}, ${controlX2} ${y2}, ${x2} ${y2}`;
+                    path.setAttribute('d', d);
+                    path.setAttribute('stroke', conn.type === 'input' ? '#2563eb' : '#d97706');
+                    path.setAttribute('stroke-width', '1.6');
+                    path.setAttribute('stroke-dasharray', '4 3');
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('opacity', '0.45');
+                    path.setAttribute('id', `path-${conn.card.replace('card-', '')}`);
+
+                    svg.appendChild(path);
+                }
+            });
+        }
+
+        function highlightConnection(id) {
+            const path = document.getElementById(`path-${id}`);
+            if (path) {
+                path.setAttribute('stroke-width', '3.5');
+                path.setAttribute('stroke-dasharray', 'none');
+                path.setAttribute('opacity', '1');
+            }
+            const card = document.getElementById(`card-${id}`);
+            if (card) {
+                card.classList.add('active-hover');
+            }
+        }
+
+        function clearHighlights() {
+            const paths = document.querySelectorAll('.connections-svg path');
+            paths.forEach(p => {
+                p.setAttribute('stroke-width', '1.6');
+                p.setAttribute('stroke-dasharray', '4 3');
+                p.setAttribute('opacity', '0.45');
+            });
+            const cards = document.querySelectorAll('.card-item');
+            cards.forEach(c => c.classList.remove('active-hover'));
+        }
+
+        function setLog(text) {
+            const logEl = document.getElementById('sim-event-log');
+            if (logEl) logEl.textContent = text;
+        }
+
+        /**
+         * Gestiona el calentamiento gradual de la caldera hasta 92°C cuando está encendida.
+         */
+        function startHeatingLoop() {
+            if (heatInterval) clearInterval(heatInterval);
+            heatInterval = setInterval(() => {
+                if (!isPluggedIn || !isPowerOn) {
+                    if (boilerTemp > 20) {
+                        boilerTemp = Math.max(20, boilerTemp - 2);
+                        updateUI();
+                    }
+                    return;
+                }
+                if (boilerTemp < 92) {
+                    boilerTemp = Math.min(92, boilerTemp + 4);
+                    updateUI();
+                }
+            }, 250);
+        }
+
+        /**
+         * Sincroniza controles, SVG en vivo, telemetría y niveles visuales.
+         */
+        function updateUI(customMessage = null) {
+            const plugBtn = document.getElementById('sim-btn-plug');
+            const plugBadge = document.getElementById('plug-btn-badge');
+            const plugStatusTag = document.getElementById('plug-status-tag');
+            const powerBtn = document.getElementById('sim-btn-power');
+            const powerLed = document.getElementById('led-power');
+            const shortLed = document.getElementById('led-short');
+            const longLed = document.getElementById('led-long');
+            const shortBtn = document.getElementById('sim-btn-short');
+            const longBtn = document.getElementById('sim-btn-long');
+            const portafilterBadge = document.getElementById('portafilter-badge');
+            const portafilterBtn = document.getElementById('sim-btn-portafilter');
+            const leverBadge = document.getElementById('lever-badge');
+            const leverBtn = document.getElementById('sim-btn-lever');
+            const lockIndicatorTag = document.getElementById('lock-indicator-tag');
+
+            const statusBadge = document.getElementById('sim-status');
+            const modeTag = document.getElementById('sim-mode-tag');
+            const message = document.getElementById('sim-message');
+            const brewPercentEl = document.getElementById('sim-brew-percent');
+            const progressBar = document.getElementById('sim-progress-bar');
+            const tempVal = document.getElementById('sim-temp-val');
+            const pressureVal = document.getElementById('sim-pressure-val');
+            const cupMlVal = document.getElementById('sim-cup-ml');
+
+            const waterSlider = document.getElementById('water-slider');
+            const waterMlLabel = document.getElementById('water-ml-label');
+            const waterPctLabel = document.getElementById('water-pct-label');
+            const coffeePctLabel = document.getElementById('coffee-pct-label');
+            const waterFill = document.getElementById('water-fill');
+            const coffeeFill = document.getElementById('coffee-fill');
+
+            // SVG en vivo
+            const svgWater = document.getElementById('sim-svg-water');
+            const svgCoffee = document.getElementById('sim-svg-coffee');
+            const svgStream = document.getElementById('sim-svg-stream');
+            const svgSteam1 = document.getElementById('sim-svg-steam-1');
+            const svgSteam2 = document.getElementById('sim-svg-steam-2');
+            const svgLever = document.getElementById('sim-svg-lever');
+            const svgPortafilter = document.getElementById('sim-svg-portafilter');
+            const svgPlugDot = document.getElementById('sim-svg-plug-dot');
+            const svgLedPower = document.getElementById('sim-svg-led-power');
+            const svgLedShort = document.getElementById('sim-svg-led-short');
+            const svgLedLong = document.getElementById('sim-svg-led-long');
+
+            const waterMl = Math.round((waterLevel / 100) * 500);
+            const cupMl = Math.round((coffeeLevel / 100) * 150);
+
+            if (waterSlider) waterSlider.value = Math.round(waterLevel);
+            if (waterMlLabel) waterMlLabel.textContent = `${waterMl} ml`;
+            if (waterPctLabel) waterPctLabel.textContent = `${Math.round(waterLevel)}%`;
+            if (coffeePctLabel) coffeePctLabel.textContent = `${Math.round(coffeeLevel)}%`;
+            if (waterFill) waterFill.style.height = `${waterLevel}%`;
+            if (coffeeFill) coffeeFill.style.height = `${coffeeLevel}%`;
+
+            if (svgWater) {
+                const maxH = 174;
+                const h = (waterLevel / 100) * maxH;
+                svgWater.setAttribute('height', h);
+                svgWater.setAttribute('y', 56 + (maxH - h));
+            }
+            if (svgCoffee) {
+                const maxCupH = 38;
+                const ch = (coffeeLevel / 100) * maxCupH;
+                svgCoffee.setAttribute('height', ch);
+                svgCoffee.setAttribute('y', 304 - ch);
+            }
+            if (svgPortafilter) {
+                svgPortafilter.setAttribute('opacity', hasPortafilter ? '1' : '0.18');
+            }
+            if (svgLever) {
+                svgLever.setAttribute('transform', isLeverLocked ? 'rotate(0 242 122)' : 'rotate(-24 242 122)');
+            }
+            if (svgPlugDot) {
+                svgPlugDot.setAttribute('fill', isPluggedIn ? '#10b981' : '#ef4444');
+            }
+
+            if (plugBadge) {
+                plugBadge.textContent = isPluggedIn ? 'ENCHUFADO' : 'DESENCHUFADO';
+                plugBadge.className = `state-tag ${isPluggedIn ? 'good' : 'warn'}`;
+            }
+            if (plugStatusTag) {
+                plugStatusTag.textContent = isPluggedIn ? '220V CONECTADO' : 'SIN RED';
+                plugStatusTag.className = `state-tag ${isPluggedIn ? 'good' : 'warn'}`;
+            }
+            if (plugBtn) {
+                plugBtn.disabled = isBrewing;
+            }
+            if (powerBtn) {
+                powerBtn.disabled = !isPluggedIn || isBrewing;
+                powerBtn.classList.toggle('state-on', isPowerOn);
+            }
+            if (portafilterBadge) {
+                portafilterBadge.textContent = hasPortafilter ? 'INSERTADO' : 'RETIRADO';
+                portafilterBadge.className = `state-tag ${hasPortafilter ? 'good' : 'warn'}`;
+            }
+            if (portafilterBtn) portafilterBtn.disabled = isBrewing;
+
+            if (leverBadge) {
+                leverBadge.textContent = isLeverLocked ? 'SELLADO' : 'ABIERTA';
+                leverBadge.className = `state-tag ${isLeverLocked ? 'good' : 'warn'}`;
+            }
+            if (leverBtn) leverBtn.disabled = isBrewing;
+            if (lockIndicatorTag) {
+                lockIndicatorTag.textContent = isLeverLocked && hasPortafilter ? 'SELLADO' : 'SIN SELLO';
+                lockIndicatorTag.className = `state-tag ${isLeverLocked && hasPortafilter ? 'good' : 'warn'}`;
+            }
+
+            const isHeating = isPluggedIn && isPowerOn && boilerTemp < 92 && !isBrewing;
+            const isReady = isPluggedIn && isPowerOn && boilerTemp >= 92 && !isBrewing;
+
+            if (powerLed) powerLed.classList.toggle('active', isPluggedIn && isPowerOn);
+            if (shortLed) shortLed.classList.toggle('active', isBrewing && activeBrewType === 'short');
+            if (longLed) longLed.classList.toggle('active', isBrewing && activeBrewType === 'long');
+
+            if (svgLedPower) svgLedPower.setAttribute('fill', (isPluggedIn && isPowerOn) ? '#ef4444' : '#1e293b');
+            if (svgLedShort) svgLedShort.setAttribute('fill', (isBrewing && activeBrewType === 'short') ? '#3b82f6' : '#1e293b');
+            if (svgLedLong) svgLedLong.setAttribute('fill', (isBrewing && activeBrewType === 'long') ? '#10b981' : '#1e293b');
+
+            if (svgStream) {
+                svgStream.setAttribute('opacity', isBrewing ? '1' : '0');
+                svgStream.classList.toggle('animated-stream', isBrewing);
+            }
+            if (svgSteam1 && svgSteam2) {
+                const steamOp = (isBrewing || (isPowerOn && boilerTemp >= 75)) ? '0.75' : '0';
+                svgSteam1.setAttribute('opacity', steamOp);
+                svgSteam2.setAttribute('opacity', steamOp);
+            }
+
+            if (shortBtn) shortBtn.disabled = !isPluggedIn || !isPowerOn || isBrewing;
+            if (longBtn) longBtn.disabled = !isPluggedIn || !isPowerOn || isBrewing;
+
+            if (tempVal) tempVal.textContent = `${Math.round(boilerTemp)}°C`;
+            if (pressureVal) pressureVal.textContent = isBrewing ? '9.0 bar' : (isPowerOn && boilerTemp >= 70 ? '1.2 bar' : '0 bar');
+            if (cupMlVal) cupMlVal.textContent = `${cupMl} ml`;
+            if (brewPercentEl) brewPercentEl.textContent = `${Math.round(brewProgress)}%`;
+            if (progressBar) progressBar.style.width = `${brewProgress}%`;
+
+            if (!statusBadge || !message || !modeTag) return;
+
+            if (!isPluggedIn) {
+                statusBadge.textContent = 'DESCONECTADO';
+                statusBadge.className = 'status-badge';
+                modeTag.textContent = 'SIN ENERGÍA';
+                modeTag.className = 'status-badge';
+                message.textContent = customMessage || 'El cable de alimentación está desconectado de la red 220V.';
+            } else if (!isPowerOn) {
+                statusBadge.textContent = 'APAGADO';
+                statusBadge.className = 'status-badge';
+                modeTag.textContent = 'STANDBY';
+                modeTag.className = 'status-badge';
+                message.textContent = customMessage || 'Red 220V activa. Presione el botón Power para encender.';
+            } else if (isBrewing) {
+                statusBadge.textContent = 'EXTRAYENDO CAFÉ';
+                statusBadge.className = 'status-badge brewing';
+                modeTag.textContent = activeBrewType === 'short' ? 'ESPRESSO' : 'LUNGO';
+                modeTag.className = 'status-badge brewing';
+                message.textContent = customMessage || (activeBrewType === 'short'
+                    ? 'Bomba a 9 bar extrayendo carga corta (40 ml) con vapor caliente.'
+                    : 'Bomba a 9 bar extrayendo carga larga (110 ml) con vapor caliente.');
+            } else if (isHeating) {
+                statusBadge.textContent = `CALENTANDO (${Math.round(boilerTemp)}°C)`;
+                statusBadge.className = 'status-badge heating';
+                modeTag.textContent = 'PRECALENTAR';
+                modeTag.className = 'status-badge heating';
+                message.textContent = customMessage || 'Caldera elevando temperatura hacia 92°C para extracción óptima.';
+            } else if (isReady) {
+                statusBadge.textContent = 'LISTO (92°C)';
+                statusBadge.className = 'status-badge on';
+                modeTag.textContent = 'OPERATIVO';
+                modeTag.className = 'status-badge on';
+                message.textContent = customMessage || 'Temperatura óptima alcanzada. Seleccione Short (40 ml) o Long (110 ml).';
+            }
+        }
+
+        function togglePlug() {
+            if (isBrewing) return;
+            isPluggedIn = !isPluggedIn;
+            if (!isPluggedIn) {
+                isPowerOn = false;
+                playPumpPulse(0.08, 90);
+                setLog('Cable desenchufado de la red 220V. Sistema sin alimentación.');
+            } else {
+                playPumpPulse(0.08, 150);
+                setLog('Enchufe conectado a la red eléctrica de 220V.');
+            }
+            updateUI();
+        }
+
+        function togglePower() {
+            if (!isPluggedIn || isBrewing) return;
+            isPowerOn = !isPowerOn;
+            playPumpPulse(0.1, isPowerOn ? 180 : 110);
+            if (isPowerOn) {
+                setLog('Botón Power activado. LED rojo encendido y caldera calentando.');
+            } else {
+                setLog('Botón Power apagado. Equipo en reposo.');
+            }
+            updateUI();
+        }
+
+        function setWaterLevel(val) {
+            if (isBrewing) return;
+            waterLevel = Math.max(0, Math.min(100, Number(val)));
+            setLog(`Nivel del depósito ajustado al ${Math.round(waterLevel)}% (${Math.round((waterLevel / 100) * 500)} ml).`);
+            updateUI();
+        }
+
+        function refillWater() {
+            if (isBrewing) return;
+            waterLevel = 100;
+            playPumpPulse(0.1, 140);
+            setLog('Depósito de agua rellenado al 100% (500 ml).');
+            updateUI('Depósito rellenado al máximo.');
+        }
+
+        function togglePortafilter() {
+            if (isBrewing) return;
+            hasPortafilter = !hasPortafilter;
+            if (!hasPortafilter) {
+                isLeverLocked = false;
+                setLog('Portafiltro retirado; palanca liberada.');
+            } else {
+                setLog('Portafiltro con dosis de café insertado.');
+            }
+            playPumpPulse(0.09, 130);
+            updateUI();
+        }
+
+        function toggleLever() {
+            if (isBrewing) return;
+            if (!hasPortafilter && !isLeverLocked) {
+                setLog('Advertencia: inserte primero el portafiltro antes de bajar la palanca.');
+                updateUI('Inserte el portafiltro para sellar.');
+                return;
+            }
+            isLeverLocked = !isLeverLocked;
+            playPumpPulse(0.09, isLeverLocked ? 150 : 115);
+            setLog(isLeverLocked
+                ? 'Palanca bajada: portafiltro sellado herméticamente.'
+                : 'Palanca levantada: grupo de extracción desbloqueado.');
+            updateUI();
+        }
+
+        function emptyCup() {
+            if (isBrewing) return;
+            coffeeLevel = 0;
+            brewProgress = 0;
+            setLog('Taza retirada y vaciada. Lista para nueva extracción.');
+            updateUI('Taza vaciada.');
+        }
+
+        /**
+         * Ejecuta la extracción de café corto (40 ml) o largo (110 ml) con validaciones reales.
+         */
+        function runBrew(type) {
+            if (!isPluggedIn || !isPowerOn || isBrewing) return;
+
+            if (!hasPortafilter) {
+                setLog('Bloqueo de seguridad: no se puede extraer sin el portafiltro insertado.');
+                updateUI('Falta el portafiltro con café.');
+                return;
+            }
+            if (!isLeverLocked) {
+                setLog('Bloqueo de seguridad: baje la palanca para sellar el portafiltro.');
+                updateUI('Baje la palanca de bloqueo.');
+                return;
+            }
+            if (boilerTemp < 85) {
+                setLog(`Caldera a ${Math.round(boilerTemp)}°C: espere a que alcance temperatura óptima (≥85°C).`);
+                updateUI('Esperando temperatura de caldera...');
+                return;
+            }
+
+            const targetMl = type === 'short' ? 40 : 110;
+            const waterDrainPct = (targetMl / 500) * 100;
+            const cupGainPct = (targetMl / 150) * 100;
+
+            if (waterLevel < waterDrainPct) {
+                setLog(`Agua insuficiente (${Math.round((waterLevel / 100) * 500)} ml) para ${targetMl} ml. Rellene el depósito.`);
+                updateUI('Agua insuficiente en el depósito.');
+                return;
+            }
+
+            isBrewing = true;
+            activeBrewType = type;
+            brewProgress = 0;
+
+            const duration = type === 'short' ? 2800 : 4600;
+            const start = performance.now();
+            const initialWater = waterLevel;
+            const initialCoffee = coffeeLevel;
+            let lastSoundTick = 0;
+
+            setLog(`Iniciando extracción ${type === 'short' ? 'Short (40 ml)' : 'Long (110 ml)'}... Bomba acústica activa.`);
+            updateUI();
+
+            function step(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                brewProgress = progress * 100;
+
+                waterLevel = Math.max(0, initialWater - (waterDrainPct * progress));
+                coffeeLevel = Math.min(100, initialCoffee + (cupGainPct * progress));
+
+                if (now - lastSoundTick > 360) {
+                    playPumpPulse(0.22, type === 'short' ? 125 : 112);
+                    lastSoundTick = now;
+                }
+
+                updateUI();
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    isBrewing = false;
+                    activeBrewType = null;
+                    brewProgress = 100;
+                    setLog(`Extracción completada (${Math.round((coffeeLevel / 100) * 150)} ml en taza). Aroma y vapor presentes.`);
+                    updateUI('Extracción finalizada. ¡Disfrute su café!');
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        function resetSim() {
+            isPluggedIn = true;
+            isPowerOn = false;
+            hasPortafilter = true;
+            isLeverLocked = true;
+            isBrewing = false;
+            activeBrewType = null;
+            waterLevel = 100;
+            coffeeLevel = 0;
+            boilerTemp = 20;
+            brewProgress = 0;
+            setLog('Simulador reiniciado a estado inicial de fábrica.');
+            updateUI('Simulador reiniciado. Encienda para comenzar.');
+        }
+
+        /**
+         * Exporta toda la composición visual de la lámina (encabezado, lámina técnica,
+         * líneas SVG punteadas, franja de clasificación, secuencia de 6 pasos y pie) a PNG HD.
+         */
+        async function exportToPNG() {
+            const captureArea = document.getElementById('capture-area');
+            const headerEl = document.querySelector('header');
+            const mainEl = document.querySelector('main');
+            const posterSection = document.getElementById('view-poster');
+            const footerEl = document.querySelector('footer');
+
+            if (!captureArea || !mainEl || !posterSection || typeof html2canvas === 'undefined') {
+                return;
+            }
+
+            const previousTab = currentTab;
+            if (previousTab !== 'poster') {
+                switchTab('poster');
+            }
+
+            // Esperar dos cuadros de animación para asegurar que layout y SVG estén listos
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            drawConnections();
+            await new Promise(resolve => setTimeout(resolve, 60));
+
+            // Crear un contenedor temporal fuera de pantalla para componer toda la lámina sin
+            // alterar la vista activa ni introducir distorsiones de grilla o recortes.
+            const exportHost = document.createElement('div');
+            exportHost.style.position = 'fixed';
+            exportHost.style.left = '-10000px';
+            exportHost.style.top = '0';
+            exportHost.style.width = `${document.documentElement.clientWidth || window.innerWidth}px`;
+            exportHost.style.backgroundColor = '#f1f5f9';
+            exportHost.style.backgroundImage = [
+                'linear-gradient(to right, rgba(203, 213, 225, 0.3) 1px, transparent 1px)',
+                'linear-gradient(to bottom, rgba(203, 213, 225, 0.3) 1px, transparent 1px)'
+            ].join(', ');
+            exportHost.style.backgroundSize = '24px 24px';
+            exportHost.style.display = 'flex';
+            exportHost.style.flexDirection = 'column';
+            exportHost.style.overflow = 'visible';
+            exportHost.style.zIndex = '-1';
+
+            let clonedHeader = null;
+            if (headerEl) {
+                clonedHeader = headerEl.cloneNode(true);
+                clonedHeader.style.height = 'auto';
+                clonedHeader.style.backdropFilter = 'none';
+                clonedHeader.style.backgroundColor = '#ffffff';
+                const clonedActions = clonedHeader.querySelector('.header-actions-group');
+                if (clonedActions) {
+                    clonedActions.style.visibility = 'hidden';
+                    clonedActions.style.opacity = '0';
+                    clonedActions.style.pointerEvents = 'none';
+                }
+                exportHost.appendChild(clonedHeader);
+            }
+
+            const clonedMain = document.createElement('div');
+            clonedMain.style.padding = '8px 14px';
+            clonedMain.style.width = '100%';
+            clonedMain.style.overflow = 'visible';
+
+            const clonedPoster = captureArea.cloneNode(true);
+            clonedPoster.id = 'export-capture-area';
+            clonedPoster.style.height = 'auto';
+            clonedPoster.style.overflow = 'visible';
+            clonedMain.appendChild(clonedPoster);
+            exportHost.appendChild(clonedMain);
+
+            let clonedFooter = null;
+            if (footerEl) {
+                clonedFooter = footerEl.cloneNode(true);
+                clonedFooter.style.height = 'auto';
+                clonedFooter.style.backgroundColor = '#ffffff';
+                exportHost.appendChild(clonedFooter);
+            }
+
+            document.body.appendChild(exportHost);
+
+            try {
+                // Recalcular las líneas SVG dentro del clon exacto antes de rasterizar
+                const origSvg = document.getElementById('connections-svg');
+                const clonedSvg = clonedPoster.querySelector('#connections-svg');
+                const clonedWrapper = clonedPoster.querySelector('#wrapper-area');
+                const clonedApplianceSvg = clonedPoster.querySelector('#appliance-svg');
+
+                if (origSvg && clonedSvg && clonedWrapper && clonedApplianceSvg) {
+                    const wrapperRect = clonedWrapper.getBoundingClientRect();
+                    const svgRect = clonedSvg.getBoundingClientRect();
+                    clonedSvg.setAttribute('width', wrapperRect.width);
+                    clonedSvg.setAttribute('height', wrapperRect.height);
+                    clonedSvg.innerHTML = '';
+
+                    const ctm = clonedApplianceSvg.getScreenCTM();
+                    const offsetX = svgRect.left - wrapperRect.left;
+                    const offsetY = svgRect.top - wrapperRect.top;
+
+                    const connections = [
+                        { card: 'card-in-1', target: 'target-in-1', type: 'input' },
+                        { card: 'card-in-4', target: 'target-in-4', type: 'input' },
+                        { card: 'card-in-3', target: 'target-in-3', type: 'input' },
+                        { card: 'card-in-2', target: 'target-in-2', type: 'input' },
+                        { card: 'card-in-5', target: 'target-in-5', type: 'input' },
+                        { card: 'card-out-1', target: 'target-out-1', type: 'output' },
+                        { card: 'card-out-2', target: 'target-out-2', type: 'output' },
+                        { card: 'card-out-3', target: 'target-out-3', type: 'output' },
+                        { card: 'card-out-4', target: 'target-out-4', type: 'output' }
+                    ];
+
+                    connections.forEach(conn => {
+                        const cardEl = clonedPoster.querySelector(`#${conn.card}`);
+                        const targetEl = clonedPoster.querySelector(`#${conn.target}`);
+
+                        if (cardEl && targetEl) {
+                            const cardRect = cardEl.getBoundingClientRect();
+                            const x1 = conn.type === 'input'
+                                ? cardRect.right - wrapperRect.left
+                                : cardRect.left - wrapperRect.left;
+                            const y1 = cardRect.top + cardRect.height / 2 - wrapperRect.top;
+
+                            const cx = parseFloat(targetEl.getAttribute('cx'));
+                            const cy = parseFloat(targetEl.getAttribute('cy'));
+
+                            let x2, y2;
+                            if (ctm && typeof DOMPoint !== 'undefined') {
+                                const pt = new DOMPoint(cx, cy).matrixTransform(ctm);
+                                x2 = pt.x - wrapperRect.left + offsetX;
+                                y2 = pt.y - wrapperRect.top + offsetY;
+                            } else {
+                                const targetRect = targetEl.getBoundingClientRect();
+                                x2 = targetRect.left + targetRect.width / 2 - wrapperRect.left + offsetX;
+                                y2 = targetRect.top + targetRect.height / 2 - wrapperRect.top + offsetY;
+                            }
+
+                            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                            const deltaX = Math.abs(x2 - x1) * 0.45;
+                            const controlX1 = conn.type === 'input' ? x1 + deltaX : x1 - deltaX;
+                            const controlX2 = conn.type === 'input' ? x2 - deltaX : x2 + deltaX;
+                            const d = `M ${x1} ${y1} C ${controlX1} ${y1}, ${controlX2} ${y2}, ${x2} ${y2}`;
+
+                            path.setAttribute('d', d);
+                            path.setAttribute('stroke', conn.type === 'input' ? '#2563eb' : '#d97706');
+                            path.setAttribute('stroke-width', '1.6');
+                            path.setAttribute('stroke-dasharray', '4 3');
+                            path.setAttribute('fill', 'none');
+                            path.setAttribute('opacity', '0.45');
+                            clonedSvg.appendChild(path);
+                        }
+                    });
+                }
+
+                const canvas = await html2canvas(exportHost, {
+                    scale: 2,
+                    backgroundColor: '#f1f5f9',
+                    logging: false,
+                    useCORS: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    width: exportHost.scrollWidth,
+                    height: exportHost.scrollHeight,
+                    windowWidth: exportHost.scrollWidth,
+                    windowHeight: exportHost.scrollHeight
+                });
+
+                const link = document.createElement('a');
+                link.download = 'Lamina_Interfaz_Cafetera_Frigidaire.png';
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                console.error('Error al exportar a PNG:', err);
+            } finally {
+                if (exportHost.parentNode) {
+                    exportHost.parentNode.removeChild(exportHost);
+                }
+                drawConnections();
+                if (previousTab !== 'poster') {
+                    switchTab(previousTab);
+                }
+            }
+        }
+
+        window.addEventListener('load', () => {
+            startHeatingLoop();
+            updateUI();
+            setTimeout(drawConnections, 100);
+        });
+
+        window.addEventListener('resize', () => {
+            if (currentTab === 'poster') {
+                drawConnections();
+            }
+        });
+    </script>
+</body>
+</html>
