@@ -1,7 +1,7 @@
 
 # Proyecto 08 | Módulo Final — El Redescubrimiento del Carménère
 
-Este repositorio contiene la documentación y el desarrollo del Encargo Final para el **Taller de Interfaces**.
+Este repositorio contiene la documentación y el desarrollo del Módulo Final del proyecto 08 para el **Taller de Interfaces**.
 
 ## Descripción del Proyecto
 
