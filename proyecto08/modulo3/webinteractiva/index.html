@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Módulo 03 · Noche en el Museo 3D · Aves, los últimos dinosaurios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+  <style>
+    :root {
+      --night-bg: #0A0807;
+      --hall-panel: rgba(24, 17, 12, 0.94);
+      --gold-bright: #F4C46D;
+      --terracotta: #D96B43;
+      --burgundy: #5A1E18;
+      --bone-light: #F5EFE6;
+      --muted: #DFD2BE;
+      --border-gold: rgba(244, 196, 109, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--night-bg);
+      color: var(--bone-light);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    a-scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(244, 180, 82, 0.06), rgba(10, 8, 7, 0.62) 85%),
+        linear-gradient(to top, rgba(10, 8, 7, 0.72), transparent 26%, rgba(10, 8, 7, 0.46) 100%);
+    }
+
+    /* Portada inicial a pantalla completa sin scroll */
+    .intro-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(217, 107, 67, 0.22), rgba(10, 8, 7, 0.94) 72%);
+      backdrop-filter: blur(10px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .intro-cover.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: min(680px, 100%);
+      background: var(--hall-panel);
+      border: 1.5px solid var(--gold-bright);
+      border-top: 5px solid var(--terracotta);
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .intro-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .intro-title {
+      font-family: 'Cinzel', 'Space Grotesk', serif;
+      font-size: clamp(24px, 3.2vw, 36px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--bone-light);
+    }
+
+    .intro-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .intro-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(244, 196, 109, 0.24);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .intro-pill {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(244, 196, 109, 0.24);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .intro-pill strong {
+      display: block;
+      font-size: 12px;
+      color: var(--gold-bright);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .intro-pill span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      display: block;
+    }
+
+    .intro-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .intro-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .intro-author {
+      border-top: 1px solid rgba(244, 196, 109, 0.2);
+      padding-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+    }
+
+    .btn-enter {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #140E0A;
+      background: linear-gradient(135deg, var(--gold-bright), var(--terracotta));
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(217, 107, 67, 0.35);
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 22px;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .header-box {
+      pointer-events: auto;
+      background: var(--hall-panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-gold);
+      border-left: 4px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 11px 18px;
+      max-width: 560px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58);
+    }
+
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-family: 'Cinzel', 'Space Grotesk', serif;
+      font-size: clamp(18px, 2.05vw, 25px);
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      color: var(--bone-light);
+    }
+
+    .info-card {
+      pointer-events: auto;
+      width: 440px;
+      max-width: 100%;
+      background: var(--hall-panel);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--gold-bright);
+      border-top: 4px solid var(--terracotta);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.68), 0 0 22px rgba(244, 196, 109, 0.14);
+    }
+
+    .info-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+    }
+
+    .info-card h2 {
+      font-family: 'Cinzel', 'Space Grotesk', serif;
+      font-size: 18px;
+      color: var(--gold-bright);
+      letter-spacing: 0.02em;
+    }
+
+    .info-card p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .info-meta {
+      border-top: 1px solid rgba(244, 196, 109, 0.22);
+      padding-top: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--bone-light);
+    }
+
+    .hud-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .bottom-left-stack {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(16, 11, 8, 0.78);
+      border: 1px solid rgba(244, 196, 109, 0.34);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 9px;
+      width: 100%;
+    }
+
+    button.hud-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--bone-light);
+      background: var(--hall-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-row:last-child button.hud-btn {
+      flex: 1 1 0;
+      text-align: center;
+    }
+
+    button.hud-btn:hover {
+      background: #2C1E15;
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    button.hud-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--terracotta));
+      color: #140E0A;
+      border-color: var(--gold-bright);
+    }
+
+    .walk-pad {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      background: var(--hall-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      padding: 8px 11px;
+    }
+
+    .walk-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    button.walk-btn {
+      flex: 1 1 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--bone-light);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(244, 196, 109, 0.36);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    button.walk-btn:hover {
+      background: rgba(244, 196, 109, 0.14);
+      border-color: var(--gold-bright);
+    }
+
+    button.walk-btn:active,
+    button.walk-btn.pressed {
+      background: var(--gold-bright);
+      color: #140E0A;
+    }
+
+    .bottom-right-stack {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 560px;
+    }
+
+    .tip {
+      width: 100%;
+      background: var(--hall-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      text-align: right;
+    }
+
+    @media (max-width: 720px) {
+      .intro-highlights {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        white-space: normal;
+      }
+      .btn-row {
+        flex-wrap: wrap;
+      }
+      .walk-pad {
+        flex-wrap: wrap;
+      }
+      .bottom-right-stack {
+        align-items: stretch;
+        max-width: 100%;
+      }
+      .tip {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Portada / Ventana de Inicio -->
+  <section class="intro-cover" id="intro-cover" aria-label="Portada de bienvenida">
+    <div class="intro-card">
+      <div class="intro-kicker">Módulo 03 · Recorrido 3D Interactivo</div>
+      <h2 class="intro-title">Aves, los últimos dinosaurios</h2>
+      <p class="intro-desc">
+        Adéntrate en la Gran Sala bajo su cúpula de cristalería y candelabro clásico para descubrir cómo las aves modernas representan la continuidad viva del linaje dinosauriano.
+      </p>
+      <div class="intro-highlights">
+        <div class="intro-pill">
+          <strong>1. Terópodo</strong>
+          <span>Ancestros bípedos, cola articulada y primeras plumas.</span>
+        </div>
+        <div class="intro-pill">
+          <strong>2. Planeadora</strong>
+          <span>Huesos ligeros, quilla y alas aerodinámicas.</span>
+        </div>
+        <div class="intro-pill">
+          <strong>3. Buceadora</strong>
+          <span>Adaptación subacuática y propulsión marina.</span>
+        </div>
+      </div>
+      <div class="intro-actions">
+        <button class="btn-enter" id="btn-enter-hall">Entrar a la Sala</button>
+        <span class="intro-note">Arrastra para mirar 360° · Desplázate con botones, WASD/flechas/mouse.</span>
+      </div>
+      <div class="intro-author">Por Isidora Belén Espinoza Lillo</div>
+    </div>
+  </section>
+
+  <a-scene
+    id="scene"
+    renderer="antialias: true; colorManagement: true;"
+    vr-mode-ui="enabled: false"
+  >
+    <a-sky color="#0D0907"></a-sky>
+    <a-fog type="exponential" color="#18100B" density="0.02"></a-fog>
+
+    <!-- Iluminación cálida de sala nocturna y cristalería -->
+    <a-light type="ambient" color="#FFE8C2" intensity="0.72"></a-light>
+    <a-light type="directional" color="#FFD28A" intensity="1.4" position="2 9 2"></a-light>
+    <a-light type="point" color="#FFB85C" intensity="1.85" distance="16" position="0 6.5 -1.2"></a-light>
+    <a-light type="point" color="#F4C46D" intensity="1.35" distance="11" position="-4.8 2.6 -6.6"></a-light>
+    <a-light type="point" color="#D96B43" intensity="1.35" distance="11" position="4.8 2.6 -6.6"></a-light>
+
+    <!-- Piso pizarra-azulado oscuro para contraste con muros cálidos -->
+    <a-circle
+      id="piso-sala"
+      rotation="-90 0 0"
+      radius="15"
+      color="#16222E"
+      roughness="0.45"
+    ></a-circle>
+
+    <!-- Alfombra extendida desde la puerta (+Z = 10.7) hasta el pedestal principal (-Z = -7.8) -->
+    <a-plane rotation="-90 0 0" position="0 0.012 1.45" width="2.1" height="18.6" color="#4A1A16"></a-plane>
+    <a-plane rotation="-90 0 0" position="-1.09 0.014 1.45" width="0.05" height="18.6" color="#E6B45C"></a-plane>
+    <a-plane rotation="-90 0 0" position="1.09 0.014 1.45" width="0.05" height="18.6" color="#E6B45C"></a-plane>
+
+    <!-- Puerta en el extremo opuesto a las aves (+Z = 10.85, mirando hacia el interior) -->
+    <a-entity id="puerta-sala" position="0 0 10.85" rotation="0 180 0">
+      <a-box position="-1.15 1.85 0" width="0.28" height="3.7" depth="0.34" color="#3A261B"></a-box>
+      <a-box position="1.15 1.85 0" width="0.28" height="3.7" depth="0.34" color="#3A261B"></a-box>
+      <a-box position="0 3.75 0" width="2.65" height="0.32" depth="0.38" color="#C99642"></a-box>
+      <a-box position="-0.52 1.75 0" width="1.0" height="3.45" depth="0.12" color="#261811"></a-box>
+      <a-box position="0.52 1.75 0" width="1.0" height="3.45" depth="0.12" color="#261811"></a-box>
+      <a-box position="-0.52 1.75 0.07" width="0.72" height="2.75" depth="0.03" color="#3B271C"></a-box>
+      <a-box position="0.52 1.75 0.07" width="0.72" height="2.75" depth="0.03" color="#3B271C"></a-box>
+      <a-sphere position="-0.14 1.55 0.1" radius="0.05" color="#F4C46D"></a-sphere>
+      <a-sphere position="0.14 1.55 0.1" radius="0.05" color="#F4C46D"></a-sphere>
+      <a-box position="0 4.05 0.12" width="1.4" height="0.16" depth="0.14" color="#FFD27D"></a-box>
+    </a-entity>
+
+    <!-- Muros cálidos y moldura dorada -->
+    <a-cylinder position="0 2.6 0" radius="11.5" height="5.2" color="#332117" side="back" open-ended="true"></a-cylinder>
+    <a-cylinder position="0 0.45 0" radius="11.35" height="0.9" color="#24160F" side="back" open-ended="true"></a-cylinder>
+    <a-cylinder position="0 5.15 0" radius="11.35" height="0.06" color="#C99642" side="back" open-ended="true"></a-cylinder>
+
+    <!-- Cúpula superior con cristalería y vigas delgadas -->
+    <a-entity id="cupula-museo" position="0 5.15 0">
+      <a-sphere
+        radius="11.45"
+        theta-start="0"
+        theta-length="90"
+        segments-width="28"
+        segments-height="14"
+        material="color: #8FD3DF; opacity: 0.22; transparent: true; side: back; roughness: 0.1; metalness: 0.25"
+      ></a-sphere>
+      <a-entity id="cristaleria-cupula"></a-entity>
+    </a-entity>
+
+    <!-- Candelabro clásico antiguo con contraste en bronce oscuro y cobre/latón -->
+    <a-entity id="candelabro-clasico" position="0 8.5 -1.2">
+      <a-cylinder position="0 1.45 0" radius="0.02" height="2.9" color="#3D2B20"></a-cylinder>
+      <a-cone position="0 0.45 0" radius-bottom="0.16" radius-top="0.04" height="0.38" color="#261A14"></a-cone>
+      <a-cylinder position="0 0.08 0" radius="0.1" height="0.62" color="#332219"></a-cylinder>
+      <a-sphere position="0 -0.28 0" radius="0.14" color="#C87D4B"></a-sphere>
+      <a-cone position="0 -0.52 0" radius-bottom="0.025" radius-top="0.1" height="0.28" color="#261A14"></a-cone>
+      <a-entity id="detalle-candelabro"></a-entity>
+    </a-entity>
+
+    <!-- Contenedores generados -->
+    <a-entity id="columnas-galeria"></a-entity>
+    <a-entity id="cuadros-muro"></a-entity>
+    <a-entity id="mobiliario-sala"></a-entity>
+    <a-entity id="waypoints-piso"></a-entity>
+
+    <!-- ESPACIO 1 (IZQUIERDA): Terópodo Emplumado (-4.8, 0, -6.6) -->
+    <a-entity id="espacio-1" position="-4.8 0 -6.6" rotation="0 24 0">
+      <a-cylinder position="0 0.1 0" radius="1.05" height="0.2" color="#281E18"></a-cylinder>
+      <a-cylinder position="0 0.58 0" radius="0.76" height="0.76" color="#1E1612"></a-cylinder>
+      <a-cylinder position="0 0.99 0" radius="0.82" height="0.06" color="#F4C46D"></a-cylinder>
+
+      <a-entity
+        scale="1.22 1.22 1.22"
+        position="0 1.72 0"
+        animation="property: position; dir: alternate; dur: 2200; loop: true; to: 0 1.85 0; easing: easeInOutSine"
+      >
+        <a-entity rotation="0 12 0" animation="property: rotation; dir: alternate; dur: 5000; loop: true; from: 0 4 0; to: 0 22 0; easing: easeInOutSine">
+          <a-box position="0 0.05 0" width="0.34" height="0.26" depth="0.82" color="#EDE0C8"></a-box>
+          <a-box position="0 0.28 0.42" width="0.18" height="0.38" depth="0.2" rotation="-25 0 0" color="#E5D3B3"></a-box>
+          <a-box position="0 0.48 0.58" width="0.22" height="0.18" depth="0.36" color="#F5ECD9"></a-box>
+          <a-sphere position="0.115 0.5 0.55" radius="0.03" color="#F4C46D"></a-sphere>
+          <a-sphere position="-0.115 0.5 0.55" radius="0.03" color="#F4C46D"></a-sphere>
+          <a-box position="0 0.02 -0.78" width="0.14" height="0.08" depth="0.82" rotation="-8 0 0" color="#F4C46D"></a-box>
+          <a-box position="-0.56 0.12 0.08" width="0.82" height="0.04" depth="0.42" rotation="0 0 14" color="#E5D3B3"></a-box>
+          <a-box position="0.56 0.12 0.08" width="0.82" height="0.04" depth="0.42" rotation="0 0 -14" color="#E5D3B3"></a-box>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- ESPACIO 2 (CENTRO): Ave Planeadora Principal (0, 0, -7.8) -->
+    <a-entity id="espacio-2" position="0 0 -7.8">
+      <a-cylinder position="0 0.1 0" radius="1.55" height="0.2" color="#281E18"></a-cylinder>
+      <a-cylinder position="0 0.62 0" radius="1.05" height="0.84" color="#1E1612"></a-cylinder>
+      <a-cylinder position="0 1.07 0" radius="1.12" height="0.06" color="#D96B43"></a-cylinder>
+
+      <a-entity
+        scale="1.58 1.58 1.58"
+        position="0 2.18 0"
+        animation="property: position; dir: alternate; dur: 2500; loop: true; to: 0 2.36 0; easing: easeInOutSine"
+      >
+        <a-entity animation="property: rotation; to: 0 360 0; dur: 24000; loop: true; easing: linear">
+          <a-box position="0 0.06 0" width="0.46" height="0.36" depth="0.92" color="#F3ECE0"></a-box>
+          <a-sphere position="0 0.34 0.45" radius="0.17" color="#F3ECE0"></a-sphere>
+          <a-cone position="0 0.31 0.68" radius-bottom="0.09" radius-top="0.015" height="0.28" rotation="95 0 0" color="#F4C46D"></a-cone>
+          <a-box position="0 0.06 -0.68" width="0.48" height="0.04" depth="0.42" color="#D96B43"></a-box>
+          <a-entity
+            position="-0.22 0.14 0.1"
+            animation="property: rotation; dir: alternate; dur: 1700; loop: true; from: 0 0 5; to: 0 0 18; easing: easeInOutSine"
+          >
+            <a-box position="-0.72 0 0" width="1.45" height="0.05" depth="0.46" color="#D96B43"></a-box>
+          </a-entity>
+          <a-entity
+            position="0.22 0.14 0.1"
+            animation="property: rotation; dir: alternate; dur: 1700; loop: true; from: 0 0 -5; to: 0 0 -18; easing: easeInOutSine"
+          >
+            <a-box position="0.72 0 0" width="1.45" height="0.05" depth="0.46" color="#D96B43"></a-box>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- ESPACIO 3 (DERECHA): Ave Buceadora / Marina (4.8, 0, -6.6) -->
+    <a-entity id="espacio-3" position="4.8 0 -6.6" rotation="0 -24 0">
+      <a-cylinder position="0 0.1 0" radius="1.05" height="0.2" color="#281E18"></a-cylinder>
+      <a-cylinder position="0 0.58 0" radius="0.76" height="0.76" color="#1E1612"></a-cylinder>
+      <a-cylinder position="0 0.99 0" radius="0.82" height="0.06" color="#6EC6CA"></a-cylinder>
+
+      <a-entity
+        scale="1.22 1.22 1.22"
+        position="0 1.66 0"
+        animation="property: position; dir: alternate; dur: 2100; loop: true; to: 0 1.78 0; easing: easeInOutSine"
+      >
+        <a-entity rotation="0 -12 0" animation="property: rotation; dir: alternate; dur: 5000; loop: true; from: 0 -4 0; to: 0 -22 0; easing: easeInOutSine">
+          <a-cylinder position="0 0.06 0" radius="0.28" height="0.82" color="#2B2420"></a-cylinder>
+          <a-cylinder position="0 0.06 0.14" radius="0.21" height="0.72" color="#F3ECE0"></a-cylinder>
+          <a-sphere position="0 0.54 0.02" radius="0.21" color="#2B2420"></a-sphere>
+          <a-cone position="0 0.52 0.28" radius-bottom="0.065" radius-top="0.01" height="0.22" rotation="90 0 0" color="#F4C46D"></a-cone>
+          <a-box position="-0.38 0.08 0.02" width="0.38" height="0.05" depth="0.18" rotation="0 0 -22" color="#6EC6CA"></a-box>
+          <a-box position="0.38 0.08 0.02" width="0.38" height="0.05" depth="0.18" rotation="0 0 22" color="#6EC6CA"></a-box>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- Cámara: inicia justo en la entrada (+Z = 9.4) mirando hacia la alfombra y las aves -->
+    <a-entity id="cam-rig" position="0 1.65 9.4">
+      <a-camera
+        id="main-camera"
+        look-controls="touchEnabled: true; mouseEnabled: true;"
+        wasd-controls="enabled: true; acceleration: 28;"
+      >
+        <a-cursor
+          fuse="false"
+          raycaster="objects: .waypoint"
+          material="color: #F4C46D; shader: flat"
+          geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.021"
+          position="0 0 -1"
+        ></a-cursor>
+      </a-camera>
+    </a-entity>
+  </a-scene>
+
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <div class="hud">
+    <div class="hud-top">
+      <div class="header-box">
+        <div class="kicker">Módulo 03 · Noche en el Museo</div>
+        <h1>Aves, los últimos dinosaurios</h1>
+      </div>
+
+      <aside class="info-card" id="info-card">
+        <div class="info-tag" id="card-tag">Cápsula de Sala · Linaje Terópodo</div>
+        <h2 id="card-title">Entrada Gran Sala</h2>
+        <p id="card-text">
+          Las aves no son un grupo separado de los dinosaurios: son la única rama de dinosaurios terópodos que sobrevivió a la extinción masiva de hace 66 millones de años. Desplázate por la alfombra o selecciona una estación para observar cómo evolucionaron desde ancestros con cola articulada hasta las aves actuales.
+        </p>
+        <div class="info-meta" id="card-meta">
+          <strong>Clave evolutiva:</strong> Huesos neumáticos, plumas y metabolismo activo heredados de terópodos manirraptores.
+        </div>
+      </aside>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="bottom-left-stack">
+        <div class="nav-groups">
+          <div class="btn-row">
+            <button class="hud-btn active" id="btn-reset">Entrada Gran Sala</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="hud-btn" id="btn-1">1. Terópodo</button>
+            <button class="hud-btn" id="btn-2">2. Planeadora</button>
+            <button class="hud-btn" id="btn-3">3. Buceadora</button>
+          </div>
+        </div>
+
+        <div class="walk-pad" aria-label="Controles para desplazarse por la sala">
+          <span class="walk-label">Desplazarse:</span>
+          <button class="walk-btn" id="walk-fwd">↑ Adelante</button>
+          <button class="walk-btn" id="walk-back">↓ Atrás</button>
+          <button class="walk-btn" id="walk-left">← Izq</button>
+          <button class="walk-btn" id="walk-right">Der →</button>
+        </div>
+      </div>
+
+      <div class="bottom-right-stack">
+        <div class="tip">
+          Desplázate por la alfombra o haz clic en los discos del piso y en los botones de estación para leer cada ficha e interactuar con las aves.
+        </div>
+        <div class="tip">
+          Arrastra con el mouse para mirar 360° · Desplázate con botones, WASD/flechas/mouse.<br>
+          Abre esta dirección en el navegador de tu celular para vivir el entorno 3D de forma inmersiva.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const introCover = document.getElementById('intro-cover');
+    const btnEnterHall = document.getElementById('btn-enter-hall');
+    const cardTag = document.getElementById('card-tag');
+    const cardTitle = document.getElementById('card-title');
+    const cardText = document.getElementById('card-text');
+    const cardMeta = document.getElementById('card-meta');
+    const btn1 = document.getElementById('btn-1');
+    const btn2 = document.getElementById('btn-2');
+    const btn3 = document.getElementById('btn-3');
+    const btnReset = document.getElementById('btn-reset');
+    const camRig = document.getElementById('cam-rig');
+    const mainCamera = document.getElementById('main-camera');
+    const columnasGaleria = document.getElementById('columnas-galeria');
+    const cuadrosMuro = document.getElementById('cuadros-muro');
+    const mobiliarioSala = document.getElementById('mobiliario-sala');
+    const waypointsPiso = document.getElementById('waypoints-piso');
+    const detalleCandelabro = document.getElementById('detalle-candelabro');
+    const cristaleriaCupula = document.getElementById('cristaleria-cupula');
+
+    btnEnterHall.addEventListener('click', () => {
+      introCover.classList.add('hidden');
+    });
+
+    // 1. Cúpula con vigas bien delgadas y cristales
+    const numCostillas = 16;
+    const radioCupula = 11.35;
+    for (let i = 0; i < numCostillas; i++) {
+      const ang = (i / numCostillas) * Math.PI * 2;
+      const costilla = document.createElement('a-entity');
+      costilla.setAttribute('rotation', `0 ${(ang * 180) / Math.PI} 0`);
+
+      const arco = document.createElement('a-torus');
+      arco.setAttribute('position', '0 0 0');
+      arco.setAttribute('rotation', '0 90 0');
+      arco.setAttribute('arc', '90');
+      arco.setAttribute('radius', radioCupula);
+      arco.setAttribute('tube', '0.006');
+      arco.setAttribute('color', '#C99642');
+      costilla.appendChild(arco);
+
+      if (i % 2 === 0) {
+        [0.35, 0.62, 0.85].forEach((phiRatio) => {
+          const phi = phiRatio * (Math.PI / 2);
+          const cy = Math.cos(phi) * (radioCupula - 0.14);
+          const cr = Math.sin(phi) * (radioCupula - 0.14);
+          const cx = Math.cos(ang) * cr;
+          const cz = Math.sin(ang) * cr;
+
+          const cristal = document.createElement('a-octahedron');
+          cristal.setAttribute('position', `${cx.toFixed(2)} ${cy.toFixed(2)} ${cz.toFixed(2)}`);
+          cristal.setAttribute('radius', '0.14');
+          cristal.setAttribute('material', 'color: #CBEFF7; opacity: 0.55; transparent: true; roughness: 0.08; metalness: 0.3');
+          cristaleriaCupula.appendChild(cristal);
+        });
+      }
+
+      cristaleriaCupula.appendChild(costilla);
+    }
+
+    [0.25, 0.48, 0.72, 0.92].forEach((phiRatio) => {
+      const phi = phiRatio * (Math.PI / 2);
+      const y = Math.cos(phi) * (radioCupula - 0.03);
+      const r = Math.sin(phi) * (radioCupula - 0.03);
+      const ring = document.createElement('a-torus');
+      ring.setAttribute('position', `0 ${y.toFixed(2)} 0`);
+      ring.setAttribute('rotation', '90 0 0');
+      ring.setAttribute('radius', r.toFixed(2));
+      ring.setAttribute('tube', '0.006');
+      ring.setAttribute('color', '#D4A24C');
+      cristaleriaCupula.appendChild(ring);
+    });
+
+    // 2. Candelabro clásico con contraste en bronce oscuro, cobre y velas brillantes
+    const niveles = [
+      { y: 0.16, radio: 0.62, velas: 6, escalaVela: 0.82 },
+      { y: -0.2, radio: 1.12, velas: 10, escalaVela: 1.0 }
+    ];
+
+    niveles.forEach((niv) => {
+      const aro = document.createElement('a-torus');
+      aro.setAttribute('position', `0 ${niv.y} 0`);
+      aro.setAttribute('rotation', '90 0 0');
+      aro.setAttribute('radius', niv.radio);
+      aro.setAttribute('tube', '0.022');
+      aro.setAttribute('color', '#2E1E16');
+      detalleCandelabro.appendChild(aro);
+
+      for (let i = 0; i < niv.velas; i++) {
+        const ang = (i / niv.velas) * Math.PI * 2;
+        const bx = Math.cos(ang) * niv.radio;
+        const bz = Math.sin(ang) * niv.radio;
+
+        const brazo = document.createElement('a-entity');
+        brazo.setAttribute('position', `${bx.toFixed(2)} ${niv.y} ${bz.toFixed(2)}`);
+
+        const plato = document.createElement('a-cylinder');
+        plato.setAttribute('position', '0 0.02 0');
+        plato.setAttribute('radius', (0.095 * niv.escalaVela).toFixed(3));
+        plato.setAttribute('height', '0.02');
+        plato.setAttribute('color', '#C87D4B');
+
+        const vela = document.createElement('a-cylinder');
+        vela.setAttribute('position', `0 ${(0.17 * niv.escalaVela).toFixed(3)} 0`);
+        vela.setAttribute('radius', (0.026 * niv.escalaVela).toFixed(3));
+        vela.setAttribute('height', (0.28 * niv.escalaVela).toFixed(3));
+        vela.setAttribute('color', '#F7F1E5');
+
+        const llama = document.createElement('a-cone');
+        llama.setAttribute('position', `0 ${(0.35 * niv.escalaVela).toFixed(3)} 0`);
+        llama.setAttribute('radius-bottom', '0.026');
+        llama.setAttribute('radius-top', '0.004');
+        llama.setAttribute('height', '0.085');
+        llama.setAttribute('color', '#FFE08A');
+
+        const prisma = document.createElement('a-octahedron');
+        prisma.setAttribute('position', '0 -0.12 0');
+        prisma.setAttribute('radius', '0.048');
+        prisma.setAttribute('material', 'color: #DDF6FF; opacity: 0.75; transparent: true; roughness: 0.08');
+
+        brazo.appendChild(plato);
+        brazo.appendChild(vela);
+        brazo.appendChild(llama);
+        brazo.appendChild(prisma);
+        detalleCandelabro.appendChild(brazo);
+      }
+    });
+
+    // 3. Bancas (2 por lado = 4 en total) en los laterales del inicio de la sala, siguiendo la curva
+    const angulosBancas = [-52, -80, 52, 80];
+    const radioBancas = 8.3;
+
+    angulosBancas.forEach((deg) => {
+      const rad = (deg * Math.PI) / 180;
+      const bx = Math.sin(rad) * radioBancas;
+      const bz = Math.cos(rad) * radioBancas;
+      const faceCenterDeg = (Math.atan2(-bx, -bz) * 180) / Math.PI;
+
+      const banco = document.createElement('a-entity');
+      banco.setAttribute('position', `${bx.toFixed(2)} 0 ${bz.toFixed(2)}`);
+      banco.setAttribute('rotation', `0 ${faceCenterDeg.toFixed(1)} 0`);
+
+      const asiento = document.createElement('a-box');
+      asiento.setAttribute('position', '0 0.46 0');
+      asiento.setAttribute('width', '1.75');
+      asiento.setAttribute('height', '0.11');
+      asiento.setAttribute('depth', '0.54');
+      asiento.setAttribute('color', '#472C1E');
+
+      const ribete = document.createElement('a-box');
+      ribete.setAttribute('position', '0 0.518 0');
+      ribete.setAttribute('width', '1.68');
+      ribete.setAttribute('height', '0.018');
+      ribete.setAttribute('depth', '0.48');
+      ribete.setAttribute('color', '#C99642');
+
+      [-0.72, 0.72].forEach((px) => {
+        const pata = document.createElement('a-box');
+        pata.setAttribute('position', `${px} 0.21 0`);
+        pata.setAttribute('width', '0.13');
+        pata.setAttribute('height', '0.42');
+        pata.setAttribute('depth', '0.48');
+        pata.setAttribute('color', '#24160F');
+        banco.appendChild(pata);
+      });
+
+      banco.appendChild(asiento);
+      banco.appendChild(ribete);
+      mobiliarioSala.appendChild(banco);
+    });
+
+    // Jarrones decorativos en la sala
+    const jarronesPos = [
+      { x: -1.65, z: 9.8, color: '#8C3F2B' },
+      { x: 1.65, z: 9.8, color: '#8C3F2B' },
+      { x: -7.8, z: -3.2, color: '#2E4052' },
+      { x: 7.8, z: -3.2, color: '#2E4052' }
+    ];
+
+    jarronesPos.forEach((j) => {
+      const jarron = document.createElement('a-entity');
+      jarron.setAttribute('position', `${j.x} 0 ${j.z}`);
+
+      const peana = document.createElement('a-cylinder');
+      peana.setAttribute('position', '0 0.08 0');
+      peana.setAttribute('radius', '0.24');
+      peana.setAttribute('height', '0.16');
+      peana.setAttribute('color', '#24160F');
+
+      const cuerpo = document.createElement('a-sphere');
+      cuerpo.setAttribute('position', '0 0.58 0');
+      cuerpo.setAttribute('radius', '0.34');
+      cuerpo.setAttribute('scale', '1 1.25 1');
+      cuerpo.setAttribute('color', j.color);
+
+      const cuello = document.createElement('a-cylinder');
+      cuello.setAttribute('position', '0 1.05 0');
+      cuello.setAttribute('radius', '0.14');
+      cuello.setAttribute('height', '0.32');
+      cuello.setAttribute('color', j.color);
+
+      const boca = document.createElement('a-torus');
+      boca.setAttribute('position', '0 1.22 0');
+      boca.setAttribute('rotation', '90 0 0');
+      boca.setAttribute('radius', '0.17');
+      boca.setAttribute('tube', '0.022');
+      boca.setAttribute('color', '#D4A24C');
+
+      jarron.appendChild(peana);
+      jarron.appendChild(cuerpo);
+      jarron.appendChild(cuello);
+      jarron.appendChild(boca);
+      mobiliarioSala.appendChild(jarron);
+    });
+
+    // 4. Texturas de cuadros en los muros
+    function createPaintingTexture(variant) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = variant === 0 ? '#231610' : variant === 1 ? '#1C2229' : '#291B14';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.strokeStyle = '#E6B45C';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(20, 20, c.width - 40, c.height - 40);
+
+      if (variant === 0) {
+        ctx.fillStyle = '#D96B43';
+        ctx.beginPath();
+        ctx.ellipse(256, 175, 130, 55, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#F3ECE0';
+        ctx.lineWidth = 4;
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(220, 175);
+          ctx.lineTo(355, 175 + i * 22);
+          ctx.stroke();
+        }
+      } else if (variant === 1) {
+        ctx.strokeStyle = '#F3ECE0';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(256, 210, 95, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+        ctx.fillStyle = '#F4C46D';
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI * (1.15 + i * 0.13);
+          ctx.beginPath();
+          ctx.arc(256 + Math.cos(a) * 95, 210 + Math.sin(a) * 95, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = 'rgba(244, 196, 109, 0.25)';
+        ctx.beginPath();
+        ctx.arc(256, 155, 82, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#F3ECE0';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(130, 175);
+        ctx.quadraticCurveTo(205, 115, 256, 165);
+        ctx.quadraticCurveTo(307, 115, 382, 175);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#F4C46D';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ARCHIVO NATURAL · NOCHE EN EL MUSEO', 256, 315);
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    // 5. Columnas y cuadros alrededor de la sala
+    const numColumnas = 6;
+    const radioSala = 10.6;
+    for (let i = 0; i < numColumnas; i++) {
+      const ang = (i / numColumnas) * Math.PI * 2;
+      const x = Math.cos(ang) * radioSala;
+      const z = Math.sin(ang) * radioSala;
+
+      const colGroup = document.createElement('a-entity');
+      colGroup.setAttribute('position', `${x.toFixed(2)} 0 ${z.toFixed(2)}`);
+
+      const base = document.createElement('a-box');
+      base.setAttribute('position', '0 0.2 0');
+      base.setAttribute('width', '0.82');
+      base.setAttribute('height', '0.4');
+      base.setAttribute('depth', '0.82');
+      base.setAttribute('color', '#2A1E17');
+
+      const fuste = document.createElement('a-cylinder');
+      fuste.setAttribute('position', '0 2.55 0');
+      fuste.setAttribute('radius', '0.3');
+      fuste.setAttribute('height', '4.3');
+      fuste.setAttribute('color', '#473225');
+
+      const capitel = document.createElement('a-box');
+      capitel.setAttribute('position', '0 4.82 0');
+      capitel.setAttribute('width', '0.78');
+      capitel.setAttribute('height', '0.3');
+      capitel.setAttribute('depth', '0.78');
+      capitel.setAttribute('color', '#C99642');
+
+      const farol = document.createElement('a-sphere');
+      farol.setAttribute('position', '0 3.55 0');
+      farol.setAttribute('radius', '0.13');
+      farol.setAttribute('color', '#FFD27D');
+
+      colGroup.appendChild(base);
+      colGroup.appendChild(fuste);
+      colGroup.appendChild(capitel);
+      colGroup.appendChild(farol);
+      columnasGaleria.appendChild(colGroup);
+    }
+
+    const numCuadros = 6;
+    const radioCuadros = 11.25;
+    const textures = [0, 1, 2].map(createPaintingTexture);
+
+    for (let i = 0; i < numCuadros; i++) {
+      const ang = ((i + 0.5) / numCuadros) * Math.PI * 2;
+      const x = Math.cos(ang) * radioCuadros;
+      const z = Math.sin(ang) * radioCuadros;
+      const rotY = (Math.atan2(-x, -z) * 180) / Math.PI;
+
+      const cuadro = document.createElement('a-entity');
+      cuadro.setAttribute('position', `${x.toFixed(2)} 2.55 ${z.toFixed(2)}`);
+      cuadro.setAttribute('rotation', `0 ${rotY.toFixed(1)} 0`);
+
+      const marco = document.createElement('a-box');
+      marco.setAttribute('width', '2.15');
+      marco.setAttribute('height', '1.52');
+      marco.setAttribute('depth', '0.09');
+      marco.setAttribute('color', '#C99642');
+
+      const lienzo = document.createElement('a-plane');
+      lienzo.setAttribute('position', '0 0 0.052');
+      lienzo.setAttribute('width', '1.92');
+      lienzo.setAttribute('height', '1.3');
+      lienzo.addEventListener('loaded', () => {
+        const mesh = lienzo.getObject3D('mesh');
+        if (mesh) {
+          mesh.material.map = textures[i % textures.length];
+          mesh.material.needsUpdate = true;
+        }
+      });
+
+      cuadro.appendChild(marco);
+      cuadro.appendChild(lienzo);
+      cuadrosMuro.appendChild(cuadro);
+    }
+
+    // 6. Puntos en el piso frente a las tres aves (a distancia de observación)
+    const floorPoints = [
+      { pos: [-2.7, 0.02, -2.5] },
+      { pos: [0, 0.02, -2.4] },
+      { pos: [2.7, 0.02, -2.5] }
+    ];
+
+    floorPoints.forEach((pt, idx) => {
+      const [px, , pz] = pt.pos;
+      const disc = document.createElement('a-cylinder');
+      disc.setAttribute('class', 'waypoint');
+      disc.setAttribute('position', `${px} 0.02 ${pz}`);
+      disc.setAttribute('radius', '0.42');
+      disc.setAttribute('height', '0.03');
+      disc.setAttribute('color', '#F4C46D');
+      disc.setAttribute('opacity', '0.58');
+      disc.setAttribute('material', 'transparent: true');
+
+      disc.addEventListener('click', () => {
+        visitStation(String(idx + 1));
+      });
+      waypointsPiso.appendChild(disc);
+    });
+
+    function moveRigAndLookAt(rigPos, targetPos) {
+      const clampedX = Math.max(-9.2, Math.min(9.2, rigPos[0]));
+      const clampedZ = Math.max(-9.2, Math.min(9.6, rigPos[2]));
+      camRig.setAttribute('animation', {
+        property: 'position',
+        to: `${clampedX.toFixed(2)} ${rigPos[1]} ${clampedZ.toFixed(2)}`,
+        dur: 650,
+        easing: 'easeInOutQuad'
+      });
+
+      const dx = targetPos[0] - clampedX;
+      const dy = targetPos[1] - rigPos[1];
+      const dz = targetPos[2] - clampedZ;
+      const horizDist = Math.max(0.001, Math.hypot(dx, dz));
+      const yawDeg = (Math.atan2(-dx, -dz) * 180) / Math.PI;
+      const pitchDeg = (Math.atan2(dy, horizDist) * 180) / Math.PI;
+
+      if (mainCamera.components['look-controls']) {
+        mainCamera.components['look-controls'].pitchObject.rotation.x = THREE.MathUtils.degToRad(pitchDeg * 0.65);
+        mainCamera.components['look-controls'].yawObject.rotation.y = THREE.MathUtils.degToRad(yawDeg);
+      } else {
+        mainCamera.setAttribute('rotation', `${(pitchDeg * 0.65).toFixed(1)} ${yawDeg.toFixed(1)} 0`);
+      }
+    }
+
+    const stations = {
+      1: {
+        tag: 'Ficha Anatómica · Origen Terópodo',
+        title: '1. Terópodo Emplumado',
+        text: 'Las aves surgieron dentro de los dinosaurios terópodos: pequeños bípedos ágiles emparentados con celurosaurios. Su estructura corporal conserva una cola larga equilibradora, extremidades ágiles y plumaje que primero cumplió funciones térmicas y de exhibición visual antes de permitir el vuelo activo.',
+        meta: '<strong>Rasgos clave:</strong> Cola articulada, plumaje primitivo y postura bípeda de linaje terópodo.',
+        rigPos: [-2.7, 1.68, -2.5],
+        targetPos: [-4.8, 1.9, -6.6],
+        btn: btn1
+      },
+      2: {
+        tag: 'Ficha Aerodinámica · Vuelo y Planeo',
+        title: '2. Ave Planeadora Principal',
+        text: 'Con el transcurso evolutivo, el esqueleto se aligeró con cavidades neumáticas, se fusionaron huesos clave y se consolidó una amplia envergadura alar. Las alas con plumas asimétricas permiten aprovechar corrientes ascendentes, sostener planeos de largo alcance y maniobrar en el aire con bajo gasto energético.',
+        meta: '<strong>Rasgos clave:</strong> Envergadura amplia, huesos livianos y superficies sustentadoras para planeo.',
+        rigPos: [0, 1.72, -2.4],
+        targetPos: [0, 2.25, -7.8],
+        btn: btn2
+      },
+      3: {
+        tag: 'Ficha Adaptativa · Entorno Acuático',
+        title: '3. Ave Buceadora / Marina',
+        text: 'La diversificación aviar también transformó las alas y la silueta corporal hacia el medio acuático. En aves buceadoras y marinas, las alas funcionan como aletas propulsoras y el cuerpo hidrodinámico facilita la inmersión y persecución de presas bajo el agua, confirmando la versatilidad de los últimos dinosaurios.',
+        meta: '<strong>Rasgos clave:</strong> Silueta hidrodinámica, propulsión subacuática y especialización marina.',
+        rigPos: [2.7, 1.68, -2.5],
+        targetPos: [4.8, 1.85, -6.6],
+        btn: btn3
+      },
+      general: {
+        tag: 'Cápsula de Sala · Linaje Terópodo',
+        title: 'Entrada Gran Sala',
+        text: 'Las aves no son un grupo separado de los dinosaurios: son la única rama de dinosaurios terópodos que sobrevivió a la extinción masiva de hace 66 millones de años. Desplázate por la alfombra o selecciona una estación para observar cómo evolucionaron desde ancestros con cola articulada hasta las aves actuales.',
+        meta: '<strong>Clave evolutiva:</strong> Huesos neumáticos, plumas y metabolismo activo heredados de terópodos manirraptores.',
+        rigPos: [0, 1.65, 9.4],
+        targetPos: [0, 2.0, -6.5],
+        btn: btnReset
+      }
+    };
+
+    function visitStation(key) {
+      const st = stations[key];
+      if (!st) return;
+
+      cardTag.textContent = st.tag;
+      cardTitle.textContent = st.title;
+      cardText.textContent = st.text;
+      cardMeta.innerHTML = st.meta;
+      moveRigAndLookAt(st.rigPos, st.targetPos);
+
+      [btn1, btn2, btn3, btnReset].forEach((b) => b.classList.remove('active'));
+      st.btn.classList.add('active');
+    }
+
+    btn1.addEventListener('click', () => visitStation('1'));
+    btn2.addEventListener('click', () => visitStation('2'));
+    btn3.addEventListener('click', () => visitStation('3'));
+    btnReset.addEventListener('click', () => visitStation('general'));
+
+    const walkState = { fwd: false, back: false, left: false, right: false };
+
+    function bindWalkButton(el, dirKey) {
+      const start = (e) => {
+        e.preventDefault();
+        camRig.removeAttribute('animation');
+        walkState[dirKey] = true;
+        el.classList.add('pressed');
+      };
+      const stop = () => {
+        walkState[dirKey] = false;
+        el.classList.remove('pressed');
+      };
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', stop);
+      el.addEventListener('pointerleave', stop);
+      el.addEventListener('pointercancel', stop);
+    }
+
+    bindWalkButton(document.getElementById('walk-fwd'), 'fwd');
+    bindWalkButton(document.getElementById('walk-back'), 'back');
+    bindWalkButton(document.getElementById('walk-left'), 'left');
+    bindWalkButton(document.getElementById('walk-right'), 'right');
+
+    let lastTime = performance.now();
+    function walkLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const moveForward = (walkState.fwd ? 1 : 0) - (walkState.back ? 1 : 0);
+      const moveSide = (walkState.right ? 1 : 0) - (walkState.left ? 1 : 0);
+
+      if (moveForward !== 0 || moveSide !== 0) {
+        const speed = 3.6;
+        const yawRad = THREE.MathUtils.degToRad(mainCamera.getAttribute('rotation').y || 0);
+        const forwardX = -Math.sin(yawRad);
+        const forwardZ = -Math.cos(yawRad);
+        const rightX = Math.cos(yawRad);
+        const rightZ = -Math.sin(yawRad);
+
+        const dx = (forwardX * moveForward + rightX * moveSide) * speed * dt;
+        const dz = (forwardZ * moveForward + rightZ * moveSide) * speed * dt;
+
+        const curr = camRig.getAttribute('position');
+        const nextX = Math.max(-9.2, Math.min(9.2, curr.x + dx));
+        const nextZ = Math.max(-9.2, Math.min(9.6, curr.z + dz));
+        camRig.setAttribute('position', `${nextX.toFixed(3)} ${curr.y} ${nextZ.toFixed(3)}`);
+      }
+
+      requestAnimationFrame(walkLoop);
+    }
+    requestAnimationFrame(walkLoop);
+  </script>
+</body>
+</html>
