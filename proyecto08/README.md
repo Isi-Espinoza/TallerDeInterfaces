@@ -22,7 +22,7 @@ El Proyecto 08 reúne cuatro experiencias web interactivas desarrolladas para el
 * `módulo1/`: Subproyecto de interacción natural (*Planeta Orbital*) con su aplicación en `webinteractiva/`, registro de video en `registrovideo/` y documentación propia.
 * `módulo2/`: Subproyecto de realidad aumentada por marcador (*Arrecife, Palmeras y Tortuga*) con su aplicación y patrón en `webinteractiva/`, registro de video en `registrovideo/` y documentación propia.
 * `módulo3/`: Subproyecto de entorno 3D museográfico (*Aves, los últimos dinosaurios*) con su aplicación en `webinteractiva/`, registro de video en `registrovideo/` y documentación propia.
-* `módulo final/`: Subproyecto final (*El Redescubrimiento del Carménère*) con su aplicación interactiva en `webinteractiva/`, lámina informativa en `lamina/`, registro de video en `registrovideo/` y documentación propia y su `README.md` correspondiente.
+* `módulo final/`: Subproyecto final (*El Redescubrimiento del Carménère*) con su aplicación interactiva en `webinteractiva/`, lámina informativa en `lamina/`, registro de video en `registrovideo/`, documentación propia y su `README.md` correspondiente.
 
 ## Tecnologías y Recursos
 
