@@ -1,6 +1,6 @@
 # Proyecto 02 | Juego Interactivo
 
-Este repositorio contiene la documentación y el desarrollo completo del proyecto 2 para el **Taller de Interfaces**.
+Este repositorio contiene la documentación y el desarrollo completo del proyecto 02 para el **Taller de Interfaces**.
 
 ## Descripción del Proyecto
 
