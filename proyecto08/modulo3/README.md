@@ -1,6 +1,6 @@
 # Proyecto 08 | Módulo 03 — Noche en el Museo 3D
 
-Este repositorio contiene la documentación y el desarrollo del Módulo 03 del proyecto 08 para el **Taller de Interfaces** (por Isidora Belén Espinoza Lillo)[cite: 27].
+Este repositorio contiene la documentación y el desarrollo del Módulo 03 del proyecto 08 para el **Taller de Interfaces**.
 
 ## Descripción del Proyecto
 
